@@ -14,15 +14,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.70" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.70"/>
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Platforms\Windows\" />
+    <Folder Include="Platforms\Windows\"/>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj" />
+    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj"/>
   </ItemGroup>
 
 </Project>

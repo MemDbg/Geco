@@ -13,6 +13,14 @@ public partial class SearchViewModel : ObservableObject
 	const string ListeningMessagePlaceholder = "GECO is listening...";
 	const string DefaultEditorPlaceholder = "Discover something...";
 	string _speechToTextResultHolder = string.Empty;
+
+	public SearchViewModel()
+	{
+		SpeechToText = new SpeechToTextImplementation();
+		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
+		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
+	}
+
 	[ObservableProperty] public partial string? SearchQuery { get; set; }
 	[ObservableProperty] partial string? SelectedCategory { get; set; }
 	[ObservableProperty] public partial string SearchPlaceholder { get; set; } = DefaultEditorPlaceholder;
@@ -24,13 +32,6 @@ public partial class SearchViewModel : ObservableObject
 	[ObservableProperty] public partial Thickness MicrophoneMargin { get; set; } = new(0, 0, 10, 0);
 
 	ISpeechToText SpeechToText { get; }
-
-	public SearchViewModel()
-	{
-		SpeechToText = new SpeechToTextImplementation();
-		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
-		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
-	}
 
 	async Task MicrophoneStopListening(bool delay = false)
 	{

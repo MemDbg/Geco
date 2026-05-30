@@ -6,18 +6,11 @@ namespace Geco.Platforms.Android.Handlers;
 
 public class ContentSizeObserverBridge : Object
 {
-	private readonly WeakReference<ContentSizedWebViewHandler> _weakHandler;
-	private double _contentHeight;
-	private double _contentWidth;
-
-	internal ContentSizeObserverBridge(ContentSizedWebViewHandler handler) =>
-		_weakHandler = new WeakReference<ContentSizedWebViewHandler>(handler);
-
 	public static string InitializerScript = """
 	                                         (function() {
 	                                             var lastHeight = -1;
 	                                             var lastWidth = -1;
-	                                         
+
 	                                             function getContentSize() {
 	                                                 var body = document.body;
 	                                                 var contentSize = Array
@@ -35,7 +28,7 @@ public class ContentSizeObserverBridge : Object
 	                                                 }
 	                                                 return contentSize;
 	                                             }
-	                                         
+
 	                                             function contentSizedWebViewCheckSize() {
 	                                                 var contentSize = getContentSize();
 	                                                 var newHeight = contentSize.height;
@@ -46,12 +39,19 @@ public class ContentSizeObserverBridge : Object
 	                                                     window.ContentSizedWebViewHandler.contentSizeChanged(newWidth + '|' + newHeight);
 	                                                 }
 	                                             }
-	                                         
+
 	                                             var observer = new ResizeObserver((entries) => contentSizedWebViewCheckSize());
 	                                             observer.observe(document.body, { box: "content-box" });
 	                                             contentSizedWebViewCheckSize();
 	                                         })();
 	                                         """;
+
+	private readonly WeakReference<ContentSizedWebViewHandler> _weakHandler;
+	private double _contentHeight;
+	private double _contentWidth;
+
+	internal ContentSizeObserverBridge(ContentSizedWebViewHandler handler) =>
+		_weakHandler = new WeakReference<ContentSizedWebViewHandler>(handler);
 
 	[JavascriptInterface]
 	[Export("contentSizeChanged")]

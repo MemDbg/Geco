@@ -5,9 +5,8 @@ namespace Geco.Triggers.ActionObservers;
 
 public class NetworkStateObserver : IDeviceStateObserver
 {
-	private readonly NetworkCallbackHandler _networkCbHandler;
 	private readonly ConnectivityManager _connectivityMgr;
-	public event EventHandler<TriggerEventArgs>? OnStateChanged;
+	private readonly NetworkCallbackHandler _networkCbHandler;
 
 	public NetworkStateObserver()
 	{
@@ -16,6 +15,8 @@ public class NetworkStateObserver : IDeviceStateObserver
 		_connectivityMgr = connectivitySvc ?? throw new Exception("ConnectivityManager is null! That was unexpected.");
 		_networkCbHandler = new NetworkCallbackHandler(_connectivityMgr);
 	}
+
+	public event EventHandler<TriggerEventArgs>? OnStateChanged;
 
 	public void StartEventListener()
 	{

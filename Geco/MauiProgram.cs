@@ -148,7 +148,7 @@ public static class MauiProgram
 				  - Enable/disable notifications  
 
 				Don't forget to mention that you can also navigate to the Search, Weekly Reports, and Settings pages when the user commands it by asking you through the Chat Page's chat box.
-				
+
 				## Current Context  
 				You are currently operating in the **Sustainable Chat** page, providing users with tailored sustainability advice in a conversational tone.
 				"""
@@ -198,10 +198,8 @@ public static class MauiProgram
 			)
 		});
 
-		builder.Services.AddKeyedSingleton(GlobalContext.GeminiSearchSummary, new GeminiSettings
-		{
-			Conversational = false,
-		});
+		builder.Services.AddKeyedSingleton(GlobalContext.GeminiSearchSummary,
+			new GeminiSettings { Conversational = false });
 
 		builder.Services.AddTransient<GeminiChat>(_ =>
 			new GeminiChat(GecoSecrets.GEMINI_API_KEY, "gemini-2.0-flash-001"));

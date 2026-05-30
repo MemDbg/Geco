@@ -21,7 +21,7 @@
                 Margin="5"
                 BackgroundColor="{AppThemeBinding Light=#CFE2FF, Dark=#031633}"
                 Stroke="{AppThemeBinding Light=#9EC5FE, Dark=#084298}"
-                Grid.Row="0" 
+                Grid.Row="0"
                 Padding="15"
                 IsVisible="{Binding IsTipVisible}">
             <Grid ColumnDefinitions="*, auto"
@@ -33,9 +33,9 @@
                                 <Span FontFamily="FontAwesome"
                                       TextColor="{AppThemeBinding Light=#052C65, Dark=#6EA8FE}"
                                       Text="{x:Static helpers:IconFont.CircleInfo}" />
-                                <Span FontAttributes="Bold" 
+                                <Span FontAttributes="Bold"
                                       TextColor="{AppThemeBinding Light=#052C65, Dark=#6EA8FE}"
-                                      Text=" Info"></Span>
+                                      Text=" Info" />
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
@@ -44,7 +44,7 @@
                 <Border Stroke="transparent" Grid.Column="0" Grid.Row="1">
                     <Label TextColor="{AppThemeBinding Light=#052C65, Dark=#6EA8FE}" Padding="0,2,0,0"
                            Text="Mobile Habit Sustainable Level corresponds to your level of sustainability based on your actions on your mobile phone."
-                           LineBreakMode="WordWrap"/>
+                           LineBreakMode="WordWrap" />
                 </Border>
                 <Border Stroke="transparent" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
                     <Label HorizontalOptions="Center"

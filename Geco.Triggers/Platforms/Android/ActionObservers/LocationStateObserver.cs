@@ -10,16 +10,16 @@ namespace Geco.Triggers.ActionObservers;
 
 public class LocationStateObserver : IDeviceStateObserver
 {
-	public event EventHandler<TriggerEventArgs>? OnStateChanged;
-	private LocationManager LocationMgrInst { get; }
-	private LocationListenerCallback LocationListenerCb { get; }
-
 	public LocationStateObserver()
 	{
 		var locationMgr = (LocationManager?)Platform.AppContext.GetSystemService(Context.LocationService);
 		LocationMgrInst = locationMgr ?? throw new Exception("LocationManager is null! That was unexpected.");
 		LocationListenerCb = new LocationListenerCallback();
 	}
+
+	private LocationManager LocationMgrInst { get; }
+	private LocationListenerCallback LocationListenerCb { get; }
+	public event EventHandler<TriggerEventArgs>? OnStateChanged;
 
 	public void StartEventListener()
 	{

@@ -7,7 +7,6 @@ namespace Geco.Core.Brave;
 public class SearchAPI
 {
 	const string APIEndpoint = "https://api.search.brave.com/res/v1";
-	private HttpClient Client { get; }
 
 	public SearchAPI(string apiKey)
 	{
@@ -17,6 +16,8 @@ public class SearchAPI
 		Client.DefaultRequestHeaders.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
 		Client.DefaultRequestHeaders.Add("X-Subscription-Token", apiKey);
 	}
+
+	private HttpClient Client { get; }
 
 	public async Task<IList<WebResultEntry>> Search(string query, uint page = 1, uint resultCount = 5)
 	{

@@ -17,6 +17,76 @@ namespace Geco.ViewModels;
 
 public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttributable, IAsyncDisposable
 {
+	public WeeklyReportChatViewModel()
+	{
+		GeminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
+		GeminiClient.OnChatReceive += async (_, e) =>
+			await GeminiClientOnChatReceive(e);
+		SpeechToText = new SpeechToTextImplementation();
+		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
+		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
+		NavigationQueue = new Queue<Delegate>();
+	}
+
+	public async ValueTask DisposeAsync() =>
+		await SpeechToText.DisposeAsync();
+
+	public async void ApplyQueryAttributes(IDictionary<string, object> query)
+	{
+		try
+		{
+#if ANDROID
+			// validate intent action
+			var intent = Platform.CurrentActivity?.Intent;
+			if (intent?.Action != "GecoWeeklyReportNotif")
+				return;
+
+			// after execution, set action to null to avoid repeating chat initialization
+			intent.SetAction(null);
+
+#endif
+			if (!(query.TryGetValue("historyid", out object? obj) && obj is string historyId))
+				return;
+
+			var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
+			var currentGecoConversation = await chatRepo.GetHistoryById(historyId);
+			await chatRepo.LoadChats(currentGecoConversation);
+			HistoryId = currentGecoConversation.Id;
+			ChatMessages = currentGecoConversation.Messages;
+			GeminiClient.LoadHistory(currentGecoConversation.Messages);
+		}
+		catch (Exception e)
+		{
+			GlobalContext.Logger.Error<WeeklyReportChatViewModel>(e);
+		}
+	}
+
+	#region Controllers
+
+	async Task MicrophoneStopListening(bool delay = false)
+	{
+		// Update UI state
+		EditorPlaceHolder = DefaultEditorPlaceholder;
+		IsMicrophoneEnabled = false;
+		if (delay)
+			await Task.Delay(2000);
+
+		try
+		{
+			await SpeechToText.StopListenAsync();
+		}
+		catch
+		{
+			// handle unsupported error
+		}
+
+		if (_speechToTextResultHolder.Length > 0)
+			EditorTextContent = _speechToTextResultHolder;
+		IsChatEnabled = true;
+	}
+
+	#endregion
+
 	#region Fields
 
 	const string ListeningMessagePlaceholder = "GECO is listening...";
@@ -46,17 +116,6 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 
 	#endregion
 
-	public WeeklyReportChatViewModel()
-	{
-		GeminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
-		GeminiClient.OnChatReceive += async (_, e) =>
-			await GeminiClientOnChatReceive(e);
-		SpeechToText = new SpeechToTextImplementation();
-		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
-		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
-		NavigationQueue = new Queue<Delegate>();
-	}
-
 	#region FunctionCalls
 
 	[Description("Opens or navigates to the settings.")]
@@ -70,32 +129,6 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 	[Description("Opens or navigates to the sustainable search page.")]
 	void NavigateToSearchPage() =>
 		NavigationQueue.Enqueue(async () => { await Shell.Current.GoToAsync("//" + nameof(SearchPage)); });
-
-	#endregion
-
-	#region Controllers
-
-	async Task MicrophoneStopListening(bool delay = false)
-	{
-		// Update UI state
-		EditorPlaceHolder = DefaultEditorPlaceholder;
-		IsMicrophoneEnabled = false;
-		if (delay)
-			await Task.Delay(2000);
-
-		try
-		{
-			await SpeechToText.StopListenAsync();
-		}
-		catch
-		{
-			// handle unsupported error
-		}
-
-		if (_speechToTextResultHolder.Length > 0)
-			EditorTextContent = _speechToTextResultHolder;
-		IsChatEnabled = true;
-	}
 
 	#endregion
 
@@ -195,6 +228,7 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 			e.Message.Contents.Clear();
 			e.Message.Contents.Add(new TextContent("The command is successfully executed."));
 		}
+
 		ChatMessages.Add(e.Message);
 
 		// save chat message to database
@@ -255,37 +289,4 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 	}
 
 	#endregion
-
-	public async void ApplyQueryAttributes(IDictionary<string, object> query)
-	{
-		try
-		{
-#if ANDROID
-			// validate intent action
-			var intent = Platform.CurrentActivity?.Intent;
-			if (intent?.Action != "GecoWeeklyReportNotif")
-				return;
-
-			// after execution, set action to null to avoid repeating chat initialization
-			intent.SetAction(null);
-
-#endif
-			if (!(query.TryGetValue("historyid", out object? obj) && obj is string historyId))
-				return;
-
-			var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
-			var currentGecoConversation = await chatRepo.GetHistoryById(historyId);
-			await chatRepo.LoadChats(currentGecoConversation);
-			HistoryId = currentGecoConversation.Id;
-			ChatMessages = currentGecoConversation.Messages;
-			GeminiClient.LoadHistory(currentGecoConversation.Messages);
-		}
-		catch (Exception e)
-		{
-			GlobalContext.Logger.Error<WeeklyReportChatViewModel>(e);
-		}
-	}
-
-	public async ValueTask DisposeAsync() =>
-		await SpeechToText.DisposeAsync();
 }

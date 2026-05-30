@@ -44,7 +44,8 @@ public partial class SettingsViewModel : ObservableObject
 
 		// delete confirmation dialog
 		bool deleteAns =
-			await currentShell.DisplayAlertAsync("", "Are you sure you want to clear your weekly reports?", "Yes", "No");
+			await currentShell.DisplayAlertAsync("", "Are you sure you want to clear your weekly reports?", "Yes",
+				"No");
 
 		if (!deleteAns)
 			return;
@@ -119,13 +120,16 @@ public partial class SettingsViewModel : ObservableObject
 				if (OperatingSystem.IsAndroidVersionAtLeast(29) && !OperatingSystem.IsAndroidVersionAtLeast(36))
 				{
 					// this API is only usable between android 29 to 35
-					usageStatsPermissionResult = appOpsMgr.UnsafeCheckOpNoThrow("android:get_usage_stats", Process.MyUid(),
-							currentAppPackageName);
+					usageStatsPermissionResult = appOpsMgr.UnsafeCheckOpNoThrow("android:get_usage_stats",
+						Process.MyUid(),
+						currentAppPackageName);
 				}
 				else
 				{
-					usageStatsPermissionResult = appOpsMgr.CheckOpNoThrow("android:get_usage_stats", Process.MyUid(), currentAppPackageName);
+					usageStatsPermissionResult = appOpsMgr.CheckOpNoThrow("android:get_usage_stats", Process.MyUid(),
+						currentAppPackageName);
 				}
+
 				return usageStatsPermissionResult == AppOpsManagerMode.Allowed;
 			};
 

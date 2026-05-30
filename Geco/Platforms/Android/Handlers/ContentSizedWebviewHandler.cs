@@ -6,13 +6,19 @@ namespace Geco.Platforms.Android.Handlers;
 
 public class ContentSizedWebViewHandler : WebViewHandler
 {
-	private Size _contentSize;
-
 	public static new IPropertyMapper<IWebView, IWebViewHandler> Mapper =
 		new PropertyMapper<IWebView, IWebViewHandler>(WebViewHandler.Mapper)
 		{
 			["WebViewClient"] = MapContentSizedWebViewClient, ["WebChromeClient"] = MapContentSizedWebChromeClient
 		};
+
+	private Size _contentSize;
+
+	public ContentSizedWebViewHandler() : base(Mapper)
+	{
+	}
+
+	public new ContentSizedWebView VirtualView => (ContentSizedWebView)base.VirtualView;
 
 	public static void MapContentSizedWebChromeClient(IWebViewHandler handler, IWebView webView)
 	{
@@ -24,12 +30,6 @@ public class ContentSizedWebViewHandler : WebViewHandler
 	{
 		if (handler is ContentSizedWebViewHandler platformHandler)
 			handler.PlatformView.SetWebViewClient(new ContentSizedWebViewClient(platformHandler));
-	}
-
-	public new ContentSizedWebView VirtualView => (ContentSizedWebView)base.VirtualView;
-
-	public ContentSizedWebViewHandler() : base(Mapper)
-	{
 	}
 
 	protected override WebView CreatePlatformView()

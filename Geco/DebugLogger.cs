@@ -4,10 +4,10 @@ namespace Geco;
 
 internal class DebugLogger
 {
-	string LogFilePath { get; }
-
 	internal DebugLogger(string writePath) =>
 		LogFilePath = writePath;
+
+	string LogFilePath { get; }
 
 	internal void Info<TCurrentClass>(string message) =>
 		WriteToFile($"{typeof(TCurrentClass)} - {message}");

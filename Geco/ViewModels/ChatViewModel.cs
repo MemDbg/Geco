@@ -19,6 +19,17 @@ namespace Geco.ViewModels;
 
 public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 {
+	public ChatViewModel()
+	{
+		GeminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
+		SpeechToText = new SpeechToTextImplementation();
+		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
+		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
+		GeminiClient.OnChatReceive += async (_, e) =>
+			await GeminiClientOnChatReceive(e);
+		NavigationQueue = new Queue<Delegate>();
+	}
+
 	#region Fields
 
 	const string ListeningMessagePlaceholder = "GECO is listening...";
@@ -49,17 +60,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	string? ActionTitle { get; set; }
 
 	#endregion
-
-	public ChatViewModel()
-	{
-		GeminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
-		SpeechToText = new SpeechToTextImplementation();
-		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
-		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
-		GeminiClient.OnChatReceive += async (_, e) =>
-			await GeminiClientOnChatReceive(e);
-		NavigationQueue = new Queue<Delegate>();
-	}
 
 	#region FunctionCalls
 
@@ -153,6 +153,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			e.Message.Contents.Clear();
 			e.Message.Contents.Add(new TextContent("The command is successfully executed."));
 		}
+
 		ChatMessages.Add(e.Message);
 
 		// save chat message to database

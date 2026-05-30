@@ -8,8 +8,6 @@ namespace Geco.Views;
 
 public partial class ChatPage : ContentPage
 {
-	ChatViewModel CurrentViewModel { get; }
-
 	public ChatPage(ChatViewModel vm)
 	{
 		BindingContext = vm;
@@ -25,6 +23,8 @@ public partial class ChatPage : ContentPage
 			await InitializeChat();
 		Unloaded += OnUnloaded;
 	}
+
+	ChatViewModel CurrentViewModel { get; }
 
 	private async void OnUnloaded(object? sender, EventArgs e)
 	{

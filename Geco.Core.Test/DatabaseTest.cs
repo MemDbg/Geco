@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Geco.Core.Database;
 using Geco.Core.Models.ActionObserver;
-using Geco.Core.Models.Prompt;
 using Xunit.Abstractions;
 
 namespace Geco.Core.Test;

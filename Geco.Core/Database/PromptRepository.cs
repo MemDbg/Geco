@@ -7,6 +7,10 @@ namespace Geco.Core.Database;
 
 public class PromptRepository : DbRepositoryBase
 {
+	public PromptRepository(string databaseDir) : base(databaseDir)
+	{
+	}
+
 	// Database table blueprint
 	internal override TblSchema[] TableSchemas =>
 	[
@@ -15,10 +19,6 @@ public class PromptRepository : DbRepositoryBase
 			new TblField("Content", TblFieldType.Text)
 		])
 	];
-
-	public PromptRepository(string databaseDir) : base(databaseDir)
-	{
-	}
 
 	public async Task<string> GetPrompt(DeviceInteractionTrigger interactionTrigger)
 	{

@@ -200,13 +200,6 @@ internal class ScheduledTaskReceiver : BroadcastReceiver
 		return appMap.Values.Sum(x => x.TimeInForeground);
 	}
 
-	class AppEventInfo(string PackageName, string ClassName)
-	{
-		public readonly string PackageName = PackageName;
-		public string ClassName = ClassName;
-		public long TimeInForeground { get; set; }
-	}
-
 	private async Task CreateUnsustainableNotification(DeviceInteractionTrigger triggerType)
 	{
 		var promptRepo = GlobalContext.Services.GetRequiredService<PromptRepository>();
@@ -247,5 +240,12 @@ internal class ScheduledTaskReceiver : BroadcastReceiver
 
 		var telephonyManager = (TelephonyManager?)Platform.AppContext.GetSystemService("phone");
 		return telephonyManager == null ? (false, null) : (true, telephonyManager.SubscriberId);
+	}
+
+	class AppEventInfo(string PackageName, string ClassName)
+	{
+		public readonly string PackageName = PackageName;
+		public string ClassName = ClassName;
+		public long TimeInForeground { get; set; }
 	}
 }

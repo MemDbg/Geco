@@ -19,6 +19,16 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 	const string ListeningMessagePlaceholder = "GECO is listening...";
 	const string DefaultEditorPlaceholder = "Discover something...";
 	string _speechToTextResultHolder = string.Empty;
+
+	public SearchResultViewModel()
+	{
+		BraveSearchApi = GlobalContext.Services.GetRequiredService<SearchAPI>();
+		ChatClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
+		SpeechToText = new SpeechToTextImplementation();
+		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
+		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
+	}
+
 	[ObservableProperty] public partial ObservableCollection<WebResultEntry> SearchResults { get; set; } = [];
 	[ObservableProperty] public partial string? SearchInput { get; set; }
 	[ObservableProperty] public partial string? AiOverview { get; set; }
@@ -41,13 +51,10 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 	string? CurrentSearchQuery { get; set; }
 	ISpeechToText SpeechToText { get; }
 
-	public SearchResultViewModel()
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		BraveSearchApi = GlobalContext.Services.GetRequiredService<SearchAPI>();
-		ChatClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
-		SpeechToText = new SpeechToTextImplementation();
-		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
-		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
+		SearchInput = Uri.UnescapeDataString(query["query"].ToString()!);
+		SendSearch();
 	}
 
 	async Task MicrophoneStopListening(bool delay = false)
@@ -223,10 +230,10 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 										 - Do not include overview or ai overview in the content.
 										 - Your response should always be sustainability focused.
 										 - All responses must be presented in **Markdown**.
-										 
+
 										 ## Task
 										 Generate an overview based on your knowledge and the JSON data provided in the 'Search Data' section. Ensure the response aligns with the topic {unescapeDataString} and integrates relevant information. Format the response using Markdown for clear readability and structured presentation. Append a hyperlink at the end, in paragraphs or statements that uses data from 'Search Data' section where the format is (**[`Profile.Name`](`Url`)**)
-										 
+
 										 ## Search Data
 										 ```
 										 {jsonContent}
@@ -244,7 +251,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 						});
 
 						foreach (var searchResult in braveSearchResult)
-							this.SearchResults.Add(searchResult);
+							SearchResults.Add(searchResult);
 
 						IsSearching = false;
 						FinalPageReached = false;
@@ -297,11 +304,5 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 
 			GlobalContext.Logger.Error<SearchViewModel>(ex);
 		}
-	}
-
-	public void ApplyQueryAttributes(IDictionary<string, object> query)
-	{
-		SearchInput = Uri.UnescapeDataString(query["query"].ToString()!);
-		SendSearch();
 	}
 }

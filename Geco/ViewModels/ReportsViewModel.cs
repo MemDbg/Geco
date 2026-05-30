@@ -9,7 +9,7 @@ namespace Geco.ViewModels;
 
 public partial class ReportsViewModel : ObservableObject
 {
-	[ObservableProperty] public  partial ObservableCollection<GecoConversation> WeeklyReportHistory { get; set; } = [];
+	[ObservableProperty] public partial ObservableCollection<GecoConversation> WeeklyReportHistory { get; set; } = [];
 	[ObservableProperty] public partial bool IsTipVisible { get; set; } = GecoSettings.WeeklyReportTipVisible;
 
 	internal async Task SelectReport(GecoConversation conversation)

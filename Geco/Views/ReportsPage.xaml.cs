@@ -6,14 +6,14 @@ namespace Geco.Views;
 
 public partial class ReportsPage : ContentPage
 {
-	ReportsViewModel ViewModel { get; }
-
 	public ReportsPage()
 	{
 		InitializeComponent();
 		ViewModel = (ReportsViewModel)BindingContext;
 		Appearing += async (_, _) => await OnAppearingPage();
 	}
+
+	ReportsViewModel ViewModel { get; }
 
 	async Task OnAppearingPage() => await ViewModel.LoadHistory();
 

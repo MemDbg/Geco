@@ -11,12 +11,6 @@ namespace Geco.Core.Test;
 public class PromptBuilderTest
 {
 	const string GEMINI_API_KEY = "Your API Key";
-	private readonly ITestOutputHelper _output;
-	private GeminiSettings NotificationConfig { get; }
-	private GeminiSettings WeeklyReportConfig { get; }
-	private GeminiSettings SearchConfig { get; }
-	private GeminiChat ChatClient { get; }
-	private PromptRepository PromptRepo { get; }
 
 	private static readonly string[] WeeklyReportWithPrevPlaceholders =
 	[
@@ -40,6 +34,8 @@ public class PromptBuilderTest
 		"SustainableBaselineData",
 		"StoredPromptRefinement"
 	];
+
+	private readonly ITestOutputHelper _output;
 
 	public PromptBuilderTest(ITestOutputHelper output)
 	{
@@ -91,6 +87,12 @@ public class PromptBuilderTest
 		SearchConfig = new GeminiSettings { Conversational = false };
 		ChatClient = new GeminiChat(GEMINI_API_KEY, "gemini-2.0-flash-001");
 	}
+
+	private GeminiSettings NotificationConfig { get; }
+	private GeminiSettings WeeklyReportConfig { get; }
+	private GeminiSettings SearchConfig { get; }
+	private GeminiChat ChatClient { get; }
+	private PromptRepository PromptRepo { get; }
 
 	string GetSustainabilityLevel(double probability) => probability switch
 	{

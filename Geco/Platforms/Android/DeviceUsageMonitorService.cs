@@ -25,6 +25,31 @@ public class DeviceUsageMonitorService : Service, IPlatformActionObserver
 
 	private IDeviceStateObserver[] Observers { get; } = [.. GlobalContext.Services.GetServices<IDeviceStateObserver>()];
 
+	public void Start()
+	{
+		_hasStarted = true;
+		var startService = new Intent(Platform.AppContext, Class);
+		startService.SetAction("START_SERVICE");
+		ContextCompat.StartForegroundService(Platform.AppContext, startService);
+	}
+
+	public void Stop()
+	{
+		_hasStarted = false;
+		var stopIntent = new Intent(Platform.AppContext, Class);
+		Platform.AppContext.StopService(stopIntent);
+
+		CancelDeviceUsageScheduledLogger();
+		CancelScheduledWeeklySummary();
+
+		// stop listening to device change events
+		foreach (var observer in Observers)
+		{
+			observer.OnStateChanged -= OnDeviceStateChanged;
+			observer.StopEventListener();
+		}
+	}
+
 	public override StartCommandResult OnStartCommand(Intent? intent, [GeneratedEnum] StartCommandFlags flags,
 		int startId)
 	{
@@ -52,31 +77,6 @@ public class DeviceUsageMonitorService : Service, IPlatformActionObserver
 		}
 
 		return StartCommandResult.Sticky;
-	}
-
-	public void Start()
-	{
-		_hasStarted = true;
-		var startService = new Intent(Platform.AppContext, Class);
-		startService.SetAction("START_SERVICE");
-		ContextCompat.StartForegroundService(Platform.AppContext, startService);
-	}
-
-	public void Stop()
-	{
-		_hasStarted = false;
-		var stopIntent = new Intent(Platform.AppContext, Class);
-		Platform.AppContext.StopService(stopIntent);
-
-		CancelDeviceUsageScheduledLogger();
-		CancelScheduledWeeklySummary();
-
-		// stop listening to device change events
-		foreach (var observer in Observers)
-		{
-			observer.OnStateChanged -= OnDeviceStateChanged;
-			observer.StopEventListener();
-		}
 	}
 
 	public static void CreateScheduledWeeklySummary()

@@ -6,8 +6,6 @@ namespace Geco.Views;
 
 public partial class WeeklyReportChatPage : ContentPage
 {
-	WeeklyReportChatViewModel CurrentViewModel { get; }
-
 	public WeeklyReportChatPage(WeeklyReportChatViewModel vm)
 	{
 		BindingContext = vm;
@@ -20,6 +18,8 @@ public partial class WeeklyReportChatPage : ContentPage
 			await OnFinishedLoadingItems(s, e);
 		Unloaded += OnUnloaded;
 	}
+
+	WeeklyReportChatViewModel CurrentViewModel { get; }
 
 	private async void OnUnloaded(object? sender, EventArgs e)
 	{

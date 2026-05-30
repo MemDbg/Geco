@@ -2,6 +2,11 @@ namespace Geco;
 
 internal static class GlobalContext
 {
+	// Gemini Constants
+	internal const int GeminiChat = 0;
+	internal const int GeminiNotification = 1;
+	internal const int GeminiWeeklyReport = 2;
+	internal const int GeminiSearchSummary = 3;
 	static string? chatHtmlTemplate;
 
 	internal static IServiceProvider Services
@@ -31,10 +36,4 @@ internal static class GlobalContext
 	}
 
 	internal static DebugLogger Logger => Services.GetRequiredService<DebugLogger>();
-
-	// Gemini Constants
-	internal const int GeminiChat = 0;
-	internal const int GeminiNotification = 1;
-	internal const int GeminiWeeklyReport = 2;
-	internal const int GeminiSearchSummary = 3;
 }

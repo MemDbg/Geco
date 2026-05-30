@@ -8,14 +8,6 @@ namespace Geco.ViewModels;
 
 public partial class AppShellViewModel : ObservableObject
 {
-	[ObservableProperty] public partial ObservableCollection<GecoConversation> ChatHistoryList { get; set; }
-
-	[ObservableProperty] public partial bool IsChatInstance { get; set; }
-
-	[ObservableProperty] public partial bool IsChatPage { get; set; }
-
-	[ObservableProperty] public partial string PageTitle { get; set; }
-
 	public AppShellViewModel()
 	{
 		ChatHistoryList = [];
@@ -23,6 +15,14 @@ public partial class AppShellViewModel : ObservableObject
 		IsChatInstance = false;
 		PageTitle = "GECO";
 	}
+
+	[ObservableProperty] public partial ObservableCollection<GecoConversation> ChatHistoryList { get; set; }
+
+	[ObservableProperty] public partial bool IsChatInstance { get; set; }
+
+	[ObservableProperty] public partial bool IsChatPage { get; set; }
+
+	[ObservableProperty] public partial string PageTitle { get; set; }
 
 	[RelayCommand]
 	async Task GotoSettings()

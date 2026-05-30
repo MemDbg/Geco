@@ -5,13 +5,6 @@ namespace Geco.PermissionHelpers;
 
 internal class SpecialPermissionWatcher
 {
-	private string SettingId { get; }
-	private string? PackageId { get; }
-	private int RequestCode { get; }
-	private Func<bool> CheckPermissionFunc { get; }
-	private TaskCompletionSource<bool> TaskResult { get; }
-	private bool GrantedPermission { get; set; }
-
 	public SpecialPermissionWatcher(Func<bool> permChecker, string settingId, string? appPackageId = null)
 	{
 		SettingId = settingId;
@@ -22,6 +15,13 @@ internal class SpecialPermissionWatcher
 		GrantedPermission = false;
 		MainActivity.OnActivityResultEvent += OnActivityResultEvent;
 	}
+
+	private string SettingId { get; }
+	private string? PackageId { get; }
+	private int RequestCode { get; }
+	private Func<bool> CheckPermissionFunc { get; }
+	private TaskCompletionSource<bool> TaskResult { get; }
+	private bool GrantedPermission { get; set; }
 
 	private void OnActivityResultEvent(object? sender, ActivityResultEvent e)
 	{

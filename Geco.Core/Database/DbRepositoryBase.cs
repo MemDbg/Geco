@@ -5,10 +5,11 @@ namespace Geco.Core.Database;
 public abstract class DbRepositoryBase
 {
 	bool _initialized;
-	protected string DatabaseDir { get; }
 
 	protected DbRepositoryBase(string databaseDir) =>
 		DatabaseDir = databaseDir;
+
+	protected string DatabaseDir { get; }
 
 	// Database table blueprint
 	internal abstract TblSchema[]? TableSchemas { get; }

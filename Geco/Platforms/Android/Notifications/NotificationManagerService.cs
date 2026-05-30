@@ -16,11 +16,11 @@ public class NotificationManagerService : INotificationManagerService
 	const string ChannelName = "Geco Channel Name";
 	const string ChannelDescription = "The default channel for notifications.";
 	const string DefaultNotificationId = "GecoNotif";
+	readonly NotificationManagerCompat? _compatManager;
 
 	bool _channelInitialized;
 	int _messageId;
 	int _pendingIntentId;
-	readonly NotificationManagerCompat? _compatManager;
 
 	public NotificationManagerService()
 	{
@@ -29,6 +29,13 @@ public class NotificationManagerService : INotificationManagerService
 		MainActivity.OnNewIntentEvent += async (s, e) =>
 			await OnNewIntentEvent(s, e);
 	}
+
+	public void SendInteractiveNotification(string title, string description, string message) =>
+		InternalSendNotification(title, description, message, true, DefaultNotificationId);
+
+	public void SendInteractiveWeeklyReportNotification(string id, string title, string description, string message) =>
+		InternalSendNotification(title, description, message, true, WeeklyReportNotificationId,
+			args: new Dictionary<string, string> { { "historyid", id } });
 
 	private async Task OnNewIntentEvent(object? sender, NewIntentEvent e)
 	{
@@ -69,13 +76,6 @@ public class NotificationManagerService : INotificationManagerService
 		notificationInst?.Flags = NotificationFlags.OngoingEvent;
 		return notificationInst;
 	}
-
-	public void SendInteractiveNotification(string title, string description, string message) =>
-		InternalSendNotification(title, description, message, true, DefaultNotificationId);
-
-	public void SendInteractiveWeeklyReportNotification(string id, string title, string description, string message) =>
-		InternalSendNotification(title, description, message, true, WeeklyReportNotificationId,
-			args: new Dictionary<string, string> { { "historyid", id } });
 
 	private Notification? InternalSendNotification(string title, string description, string message, bool interactive,
 		string notificationId,

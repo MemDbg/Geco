@@ -9,8 +9,6 @@ namespace Geco;
 
 public partial class AppShell : Shell
 {
-	AppShellViewModel Context { get; }
-
 	public AppShell()
 	{
 		InitializeComponent();
@@ -28,14 +26,16 @@ public partial class AppShell : Shell
 		InitializeRoutes();
 	}
 
+	AppShellViewModel Context { get; }
+
 	protected override bool OnBackButtonPressed()
 	{
-		if (this.Navigation.NavigationStack.Count != 1)
+		if (Navigation.NavigationStack.Count != 1)
 			return base.OnBackButtonPressed();
 
-		var dispatchTask = Dispatcher.Dispatch(async () =>
+		bool dispatchTask = Dispatcher.Dispatch(async () =>
 		{
-			bool exitApp = await this.DisplayAlertAsync("", "Are you sure you want to exit the application?", "Yes", "No");
+			bool exitApp = await DisplayAlertAsync("", "Are you sure you want to exit the application?", "Yes", "No");
 			if (exitApp)
 				Application.Current?.Quit();
 		});

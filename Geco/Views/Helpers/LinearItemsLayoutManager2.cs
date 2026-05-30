@@ -4,8 +4,8 @@ namespace Geco.Views.Helpers;
 
 public class LinearItemsLayoutManager2 : LinearItemsLayoutManager
 {
-	public event EventHandler? OnFinishedLoadingItems;
 	bool _checkItemsLoading;
+	public event EventHandler? OnFinishedLoadingItems;
 
 	public override void InvalidateLayout()
 	{
