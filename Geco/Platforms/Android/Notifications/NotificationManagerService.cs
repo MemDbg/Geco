@@ -20,7 +20,7 @@ public class NotificationManagerService : INotificationManagerService
 	bool _channelInitialized;
 	int _messageId;
 	int _pendingIntentId;
-	readonly NotificationManagerCompat _compatManager;
+	readonly NotificationManagerCompat? _compatManager;
 
 	public NotificationManagerService()
 	{
@@ -59,14 +59,14 @@ public class NotificationManagerService : INotificationManagerService
 		if (!_channelInitialized)
 			CreateNotificationChannel();
 
-		_compatManager.Notify(_messageId, notification);
+		_compatManager?.Notify(_messageId, notification);
 	}
 
-	public Notification SendPersistentNotification(string title, string description)
+	public Notification? SendPersistentNotification(string title, string description)
 	{
 		var notificationInst =
 			InternalSendNotification(title, description, description, false, DefaultNotificationId, false);
-		notificationInst.Flags = NotificationFlags.OngoingEvent;
+		notificationInst?.Flags = NotificationFlags.OngoingEvent;
 		return notificationInst;
 	}
 
@@ -77,7 +77,7 @@ public class NotificationManagerService : INotificationManagerService
 		InternalSendNotification(title, description, message, true, WeeklyReportNotificationId,
 			args: new Dictionary<string, string> { { "historyid", id } });
 
-	private Notification InternalSendNotification(string title, string description, string message, bool interactive,
+	private Notification? InternalSendNotification(string title, string description, string message, bool interactive,
 		string notificationId,
 		bool notify = true, Dictionary<string, string>? args = null)
 	{
@@ -92,22 +92,22 @@ public class NotificationManagerService : INotificationManagerService
 		}
 
 		if (notify)
-			_compatManager.Notify(_messageId++, notificationInstance);
+			_compatManager?.Notify(_messageId++, notificationInstance);
 
 		return notificationInstance;
 	}
 
-	public Notification Show(string title, string description, string message, string notificationId, bool interactive,
+	public Notification? Show(string title, string description, string message, string notificationId, bool interactive,
 		Dictionary<string, string>? args)
 	{
 		var builder = new NotificationCompat.Builder(Platform.AppContext, ChannelId)
-			.SetContentTitle(title)
-			.SetContentText(description)
-			.SetSmallIcon(ResourceConstant.Drawable.geco_logo)
-			.SetLargeIcon(BitmapFactory.DecodeResource(Platform.AppContext.Resources,
+			?.SetContentTitle(title)
+			?.SetContentText(description)
+			?.SetSmallIcon(ResourceConstant.Drawable.geco_logo)
+			?.SetLargeIcon(BitmapFactory.DecodeResource(Platform.AppContext.Resources,
 				ResourceConstant.Drawable.geco_logo))
-			.SetStyle(new NotificationCompat.BigTextStyle().BigText(description))
-			.SetAutoCancel(true);
+			?.SetStyle(new NotificationCompat.BigTextStyle().BigText(description))
+			?.SetAutoCancel(true);
 
 		if (interactive)
 		{
@@ -128,10 +128,10 @@ public class NotificationManagerService : INotificationManagerService
 
 			var pendingIntent =
 				PendingIntent.GetActivity(Platform.AppContext, _pendingIntentId++, intent, pendingIntentFlags);
-			builder = builder.SetContentIntent(pendingIntent);
+			builder = builder?.SetContentIntent(pendingIntent);
 		}
 
-		return builder.Build();
+		return builder?.Build();
 	}
 
 	void CreateNotificationChannel()

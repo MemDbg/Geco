@@ -1,4 +1,4 @@
-﻿using Geco.Core.Database;
+using Geco.Core.Database;
 using Geco.Core.Models.Chat;
 using Geco.ViewModels;
 
@@ -28,7 +28,7 @@ public partial class ReportsPage : ContentPage
 			{
 				var currentShell = (AppShell)Shell.Current;
 				bool deleteAns =
-					await currentShell.DisplayAlert("",
+					await currentShell.DisplayAlertAsync("",
 						"Are you sure you want to delete this weekly report conversation?", "Yes", "No");
 
 				if (!deleteAns)

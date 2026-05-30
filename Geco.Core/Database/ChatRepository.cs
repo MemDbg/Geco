@@ -114,10 +114,8 @@ public class ChatRepository : DbRepositoryBase
 			ulong msgId = (ulong)(long)chatReader["MessageId"];
 			string chatContent = (string)chatReader["Content"];
 			string chatRole = (string)chatReader["Role"];
-			var chatEntry = new ChatMessage
+			var chatEntry = new ChatMessage(new ChatRole(chatRole), chatContent)
 			{
-				Text = chatContent,
-				Role = new ChatRole(chatRole),
 				AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = msgId }
 			};
 			history.Messages.Add(chatEntry);

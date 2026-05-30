@@ -13,15 +13,15 @@ public partial class SearchViewModel : ObservableObject
 	const string ListeningMessagePlaceholder = "GECO is listening...";
 	const string DefaultEditorPlaceholder = "Discover something...";
 	string _speechToTextResultHolder = string.Empty;
-	[ObservableProperty] string? _searchQuery;
-	[ObservableProperty] string? _selectedCategory;
-	[ObservableProperty] string _searchPlaceholder = DefaultEditorPlaceholder;
-	[ObservableProperty] bool _isSearchButtonEnabled;
+	[ObservableProperty] public partial string? SearchQuery { get; set; }
+	[ObservableProperty] partial string? SelectedCategory { get; set; }
+	[ObservableProperty] public partial string SearchPlaceholder { get; set; } = DefaultEditorPlaceholder;
+	[ObservableProperty] public partial bool IsSearchButtonEnabled { get; set; }
 
 	// Microphone properties
-	[ObservableProperty] string _microphoneIcon = IconFont.Microphone;
-	[ObservableProperty] bool _isMicrophoneEnabled = true;
-	[ObservableProperty] Thickness _microphoneMargin = new(0, 0, 10, 0);
+	[ObservableProperty] public partial string MicrophoneIcon { get; set; } = IconFont.Microphone;
+	[ObservableProperty] public partial bool IsMicrophoneEnabled { get; set; } = true;
+	[ObservableProperty] public partial Thickness MicrophoneMargin { get; set; } = new(0, 0, 10, 0);
 
 	ISpeechToText SpeechToText { get; }
 

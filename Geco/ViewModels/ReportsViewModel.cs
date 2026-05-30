@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Geco.Core.Database;
@@ -9,8 +9,8 @@ namespace Geco.ViewModels;
 
 public partial class ReportsViewModel : ObservableObject
 {
-	[ObservableProperty] ObservableCollection<GecoConversation> _weeklyReportHistory = [];
-	[ObservableProperty] bool _isTipVisible = GecoSettings.WeeklyReportTipVisible;
+	[ObservableProperty] public  partial ObservableCollection<GecoConversation> WeeklyReportHistory { get; set; } = [];
+	[ObservableProperty] public partial bool IsTipVisible { get; set; } = GecoSettings.WeeklyReportTipVisible;
 
 	internal async Task SelectReport(GecoConversation conversation)
 	{

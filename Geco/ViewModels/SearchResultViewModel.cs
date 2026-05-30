@@ -19,21 +19,21 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 	const string ListeningMessagePlaceholder = "GECO is listening...";
 	const string DefaultEditorPlaceholder = "Discover something...";
 	string _speechToTextResultHolder = string.Empty;
-	[ObservableProperty] ObservableCollection<WebResultEntry> _searchResults = [];
-	[ObservableProperty] string? _searchInput;
-	[ObservableProperty] string? _aiOverview;
-	[ObservableProperty] bool _isSearching;
-	[ObservableProperty] double _maxAiSummaryHeight = MaxAiSummaryHeightValue;
-	[ObservableProperty] bool _finalPageReached = true;
-	[ObservableProperty] bool _aiSummaryVisible;
-	[ObservableProperty] bool _showMoreButtonVisibility;
-	[ObservableProperty] string _searchPlaceholder = DefaultEditorPlaceholder;
-	[ObservableProperty] bool _isSearchButtonEnabled;
+	[ObservableProperty] public partial ObservableCollection<WebResultEntry> SearchResults { get; set; } = [];
+	[ObservableProperty] public partial string? SearchInput { get; set; }
+	[ObservableProperty] public partial string? AiOverview { get; set; }
+	[ObservableProperty] public partial bool IsSearching { get; set; }
+	[ObservableProperty] public partial double MaxAiSummaryHeight { get; set; } = MaxAiSummaryHeightValue;
+	[ObservableProperty] public partial bool FinalPageReached { get; set; } = true;
+	[ObservableProperty] public partial bool AiSummaryVisible { get; set; }
+	[ObservableProperty] public partial bool ShowMoreButtonVisibility { get; set; }
+	[ObservableProperty] public partial string SearchPlaceholder { get; set; } = DefaultEditorPlaceholder;
+	[ObservableProperty] public partial bool IsSearchButtonEnabled { get; set; }
 
 	// Microphone properties
-	[ObservableProperty] string _microphoneIcon = IconFont.Microphone;
-	[ObservableProperty] bool _isMicrophoneEnabled = true;
-	[ObservableProperty] Thickness _microphoneMargin = new(0, 0, 10, 0);
+	[ObservableProperty] public partial string MicrophoneIcon { get; set; } = IconFont.Microphone;
+	[ObservableProperty] public partial bool IsMicrophoneEnabled { get; set; } = true;
+	[ObservableProperty] public partial Thickness MicrophoneMargin { get; set; } = new(0, 0, 10, 0);
 
 	SearchAPI BraveSearchApi { get; }
 	GeminiChat ChatClient { get; }
@@ -202,7 +202,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 				if (dispatcher == null)
 					throw new Exception("Dispatcher is null!");
 
-				dispatcher.Dispatch(async void () =>
+				dispatcher.Dispatch((Action)(async void () =>
 				{
 					try
 					{
@@ -244,7 +244,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 						});
 
 						foreach (var searchResult in braveSearchResult)
-							SearchResults.Add(searchResult);
+							this.SearchResults.Add(searchResult);
 
 						IsSearching = false;
 						FinalPageReached = false;
@@ -253,7 +253,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 					{
 						GlobalContext.Logger.Error<SearchViewModel>(ex);
 					}
-				});
+				}));
 			}
 			catch (Exception searchEx)
 			{

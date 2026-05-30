@@ -35,7 +35,7 @@ public partial class AppShell : Shell
 
 		var dispatchTask = Dispatcher.Dispatch(async () =>
 		{
-			bool exitApp = await this.DisplayAlert("", "Are you sure you want to exit the application?", "Yes", "No");
+			bool exitApp = await this.DisplayAlertAsync("", "Are you sure you want to exit the application?", "Yes", "No");
 			if (exitApp)
 				Application.Current?.Quit();
 		});

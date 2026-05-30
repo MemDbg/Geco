@@ -11,6 +11,7 @@ using Geco.Views.Helpers;
 using GoogleGeminiSDK;
 using Microsoft.Extensions.AI;
 using MPowerKit.VirtualizeListView;
+using SpeechToTextOptions = CommunityToolkit.Maui.Media.SpeechToTextOptions;
 
 namespace Geco.ViewModels;
 
@@ -23,15 +24,15 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 	string _speechToTextResultHolder = string.Empty;
 
 	// Microphone properties
-	[ObservableProperty] string _microphoneIcon = IconFont.Microphone;
-	[ObservableProperty] bool _isMicrophoneEnabled = true;
-	[ObservableProperty] Thickness _microphoneMargin = new(0, 0, 10, 0);
+	[ObservableProperty] public partial string MicrophoneIcon { get; set; } = IconFont.Microphone;
+	[ObservableProperty] public partial bool IsMicrophoneEnabled { get; set; } = true;
+	[ObservableProperty] public partial Thickness MicrophoneMargin { get; set; } = new(0, 0, 10, 0);
 
 	// Chat Properties
-	[ObservableProperty] ObservableCollection<ChatMessage> _chatMessages = [];
-	[ObservableProperty] string _editorPlaceHolder = DefaultEditorPlaceholder;
-	[ObservableProperty] string _editorTextContent = string.Empty;
-	[ObservableProperty] bool _isChatEnabled;
+	[ObservableProperty] public partial ObservableCollection<ChatMessage> ChatMessages { get; set; } = [];
+	[ObservableProperty] public partial string EditorPlaceHolder { get; set; } = DefaultEditorPlaceholder;
+	[ObservableProperty] public partial string EditorTextContent { get; set; } = string.Empty;
+	[ObservableProperty] public partial bool IsChatEnabled { get; set; }
 	internal VirtualizeListView? ListViewComponent { get; set; }
 	bool IsWaitingForResponse { get; set; }
 	Queue<Delegate> NavigationQueue { get; }
@@ -190,7 +191,10 @@ public partial class WeeklyReportChatViewModel : ObservableObject, IQueryAttribu
 		// append received message to chat UI
 		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
 		if (NavigationQueue.Count > 0)
-			e.Message.Text = "The command is successfully executed.";
+		{
+			e.Message.Contents.Clear();
+			e.Message.Contents.Add(new TextContent("The command is successfully executed."));
+		}
 		ChatMessages.Add(e.Message);
 
 		// save chat message to database

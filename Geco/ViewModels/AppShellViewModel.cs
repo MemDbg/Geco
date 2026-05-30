@@ -8,13 +8,13 @@ namespace Geco.ViewModels;
 
 public partial class AppShellViewModel : ObservableObject
 {
-	[ObservableProperty] ObservableCollection<GecoConversation> _chatHistoryList;
+	[ObservableProperty] public partial ObservableCollection<GecoConversation> ChatHistoryList { get; set; }
 
-	[ObservableProperty] bool _isChatInstance;
+	[ObservableProperty] public partial bool IsChatInstance { get; set; }
 
-	[ObservableProperty] bool _isChatPage;
+	[ObservableProperty] public partial bool IsChatPage { get; set; }
 
-	[ObservableProperty] string _pageTitle;
+	[ObservableProperty] public partial string PageTitle { get; set; }
 
 	public AppShellViewModel()
 	{
@@ -46,7 +46,7 @@ public partial class AppShellViewModel : ObservableObject
 
 		// delete confirmation dialog
 		bool deleteAns =
-			await currentShell.DisplayAlert("", "Are you sure you want to delete this conversation?", "Yes", "No");
+			await currentShell.DisplayAlertAsync("", "Are you sure you want to delete this conversation?", "Yes", "No");
 
 		if (!deleteAns)
 			return;
