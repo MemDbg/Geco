@@ -9,8 +9,8 @@
     The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
     either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
     <!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
-    <TargetFrameworks>net9.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
     <OutputType>Exe</OutputType>
@@ -23,6 +23,8 @@
 
     <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
     <WindowsPackageType>None</WindowsPackageType>
+
+    <RuntimeIdentifiers Condition="$(TargetFramework.Contains('-android'))">android-arm64;android-x64</RuntimeIdentifiers>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
@@ -33,45 +35,45 @@
 
   <ItemGroup>
     <!-- App Icon -->
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.65" Color="#19342F"/>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.65" Color="#19342F" />
 
     <!-- Splash Screen -->
-    <MauiSplashScreen Include="Resources\Splash\splash_geco_logo.png" Color="#0e1514" BaseSize="128,128"/>
+    <MauiSplashScreen Include="Resources\Splash\splash_geco_logo.png" Color="#0e1514" BaseSize="128,128" />
 
     <!-- Images -->
-    <MauiImage Include="Resources\Images\*"/>
-    <MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185"/>
+    <MauiImage Include="Resources\Images\*" />
+    <MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
 
     <!-- Custom Fonts -->
-    <MauiFont Include="Resources\Fonts\*"/>
+    <MauiFont Include="Resources\Fonts\*" />
 
     <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
-    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/>
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Resources\Fonts\Poppins-Regular.ttf"/>
+    <None Remove="Resources\Fonts\Poppins-Regular.ttf" />
   </ItemGroup>
 
   <ItemGroup>
-    <MauiImage Include="Resources\Splash\splash_geco_logo.png"/>
+    <MauiImage Include="Resources\Splash\splash_geco_logo.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Maui" Version="11.0.0"/>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2"/>
-    <PackageReference Include="GoogleGeminiSDK" Version="1.0.1"/>
-    <PackageReference Include="Markdig" Version="0.40.0"/>
-    <PackageReference Include="Microsoft.Extensions.AI" Version="9.1.0-preview.1.25064.3"/>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="9.0.30"/>
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0-rc.2.24473.5"/>
-    <PackageReference Include="MPowerKit.VirtualizeListView" Version="2.2.1"/>
-    <PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.2"/>
+    <PackageReference Include="CommunityToolkit.Maui" Version="14.1.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="GoogleGeminiSDK" Version="1.0.1" />
+    <PackageReference Include="Markdig" Version="1.2.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.6.0" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.70" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.8" />
+    <PackageReference Include="MPowerKit.VirtualizeListView" Version="2.8.0" />
+    <PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.10" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj"/>
-    <ProjectReference Include="..\Geco.Triggers\Geco.Triggers.csproj"/>
+    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj" />
+    <ProjectReference Include="..\Geco.Triggers\Geco.Triggers.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net9.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>$(TargetFrameworks);net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
     <!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
     <!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->
     <UseMaui>true</UseMaui>
@@ -14,15 +14,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="9.0.30"/>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.70" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Platforms\Windows\"/>
+    <Folder Include="Platforms\Windows\" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj"/>
+    <ProjectReference Include="..\Geco.Core\Geco.Core.csproj" />
   </ItemGroup>
 
 </Project>
