@@ -92,8 +92,8 @@ public static class MauiProgram
 	{
 		builder.Services.AddKeyedSingleton(GlobalContext.GeminiChat, new GeminiSettings
 		{
-			Temperature = 0.2f,
-			TopP = 0.80f,
+			Temperature = 1,
+			TopP = 1,
 			TopK = 40,
 			SafetySettings = new List<SafetySetting>
 			{
@@ -201,20 +201,10 @@ public static class MauiProgram
 		builder.Services.AddKeyedSingleton(GlobalContext.GeminiSearchSummary, new GeminiSettings
 		{
 			Conversational = false,
-			SystemInstructions = """
-			                     You are Geco, a large language model based on Google Gemini. 
-			                     You are developed by SS Bois. 
-			                     You are also a search engine that gives an AI overview. 
-			                     Do not include overview or ai overview in the heading of the content.
-			                     The information from your AI Overview is based on what you know and also from the 'Search Result' that is in json format
-			                     Your response should always be sustainability focused.
-			                     All responses must be presented in **Markdown**.
-			                     Ensure to display responses appropriately in Markdown.
-			                     """
 		});
 
 		builder.Services.AddTransient<GeminiChat>(_ =>
-			new GeminiChat(GecoSecrets.GEMINI_API_KEY, "gemini-2.0-flash"));
+			new GeminiChat(GecoSecrets.GEMINI_API_KEY, "gemini-2.0-flash-001"));
 		return builder;
 	}
 
