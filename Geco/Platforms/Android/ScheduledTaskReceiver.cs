@@ -8,7 +8,7 @@ using Geco.Core.Database;
 using Geco.Core.Models.ActionObserver;
 using Geco.Core.Models.Chat;
 using Geco.Core.Models.Notification;
-using GoogleGeminiSDK;
+using Google.Gemini;
 using Microsoft.Extensions.AI;
 using AndroidOS = Android.OS;
 
@@ -203,8 +203,8 @@ internal class ScheduledTaskReceiver : BroadcastReceiver
 	private async Task CreateUnsustainableNotification(DeviceInteractionTrigger triggerType)
 	{
 		var promptRepo = GlobalContext.Services.GetRequiredService<PromptRepository>();
-		var geminiSettings = GlobalContext.Services.GetKeyedService<GeminiSettings>(GlobalContext.GeminiNotification);
-		var geminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
+		var geminiSettings = GlobalContext.Services.GetKeyedService<ChatOptions>(GlobalContext.GeminiNotification);
+		using var geminiClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 		string notificationPrompt = await promptRepo.GetPrompt(triggerType);
 		try
 		{
@@ -212,7 +212,7 @@ internal class ScheduledTaskReceiver : BroadcastReceiver
 				$"Executing {triggerType} notification from daily activity logger.");
 			await Utils.RetryAsyncTaskOrThrow<TaskCanceledException>(3, async () =>
 			{
-				var tunedNotification = await geminiClient.SendMessage(notificationPrompt, settings: geminiSettings);
+				var tunedNotification = await geminiClient.GetResponseAsync(notificationPrompt, geminiSettings);
 				var deserializedStructuredMsg =
 					JsonSerializer.Deserialize<List<TunedNotificationInfo>>(tunedNotification.Text!)!;
 				var tunedNotificationInfoFirstEntry = deserializedStructuredMsg.First();

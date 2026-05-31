@@ -9,7 +9,8 @@ using Geco.Core.Database;
 using Geco.Core.Models.ActionObserver;
 using Geco.Core.Models.Notification;
 using Geco.Notifications;
-using GoogleGeminiSDK;
+using Google.Gemini;
+using Microsoft.Extensions.AI;
 
 namespace Geco;
 
@@ -179,8 +180,8 @@ public class DeviceUsageMonitorService : Service, IPlatformActionObserver
 
 			var promptRepo = GlobalContext.Services.GetRequiredService<PromptRepository>();
 			var geminiSettings =
-				GlobalContext.Services.GetKeyedService<GeminiSettings>(GlobalContext.GeminiNotification);
-			var geminiChat = GlobalContext.Services.GetRequiredService<GeminiChat>();
+				GlobalContext.Services.GetKeyedService<ChatOptions>(GlobalContext.GeminiNotification);
+			using var geminiChat = GlobalContext.Services.GetRequiredService<GeminiClient>();
 
 			// create notification for the unsustainable trigger
 			string notificationPrompt = await promptRepo.GetPrompt(e.TriggerType);
@@ -190,7 +191,7 @@ public class DeviceUsageMonitorService : Service, IPlatformActionObserver
 					$"Executing {e.TriggerType} trigger notification.");
 				await Utils.RetryAsyncTaskOrThrow<TaskCanceledException>(3, async () =>
 				{
-					var tunedNotification = await geminiChat.SendMessage(notificationPrompt, settings: geminiSettings);
+					var tunedNotification = await geminiChat.GetResponseAsync(notificationPrompt, geminiSettings);
 					var deserializedStructuredMsg =
 						JsonSerializer.Deserialize<List<TunedNotificationInfo>>(tunedNotification.Text!)!;
 					var tunedNotificationInfoFirstEntry = deserializedStructuredMsg.First();

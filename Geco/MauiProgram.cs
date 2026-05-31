@@ -6,12 +6,17 @@ using Geco.Core.Models.Notification;
 using Geco.ViewModels;
 using Geco.Views;
 using Geco.Views.Helpers;
-using GoogleGeminiSDK;
-using GoogleGeminiSDK.Models.Components;
-using GoogleGeminiSDK.Models.ContentGeneration;
+using Google.Gemini;
 using Markdig;
 using MPowerKit.VirtualizeListView;
 using Syncfusion.Maui.Toolkit.Hosting;
+using Microsoft.Extensions.AI;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Geco.Core;
+
+
+
 #if ANDROID
 using Application = Android.App.Application;
 using Geco.Triggers.ActionObservers;
@@ -73,6 +78,7 @@ public static class MauiProgram
 		builder.InitializeGeminiServices();
 		builder.Services.AddSingleton(new SearchAPI(GecoSecrets.BRAVE_SEARCH_API_KEY));
 		builder.Services.AddSingleton(new MarkdownPipelineBuilder().UseAdvancedExtensions().Build());
+		builder.Services.AddSingleton<IdGenerator>();
 		return builder;
 	}
 
@@ -90,20 +96,23 @@ public static class MauiProgram
 
 	static MauiAppBuilder InitializeGeminiServices(this MauiAppBuilder builder)
 	{
-		builder.Services.AddKeyedSingleton(GlobalContext.GeminiChat, new GeminiSettings
+		//SafetySettings = new List<SafetySetting>
+		//	{
+		//		new(HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
+		//		new(HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
+		//		new(HarmCategory.HARM_CATEGORY_HARASSMENT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
+		//		new(HarmCategory.HARM_CATEGORY_HATE_SPEECH, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
+		//		new(HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE)
+		//	},
+		var model = "gemini-2.5-flash-lite";
+
+		builder.Services.AddKeyedSingleton(GlobalContext.GeminiChat, new ChatOptions
 		{
+			ModelId = model,
 			Temperature = 1,
 			TopP = 1,
 			TopK = 40,
-			SafetySettings = new List<SafetySetting>
-			{
-				new(HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
-				new(HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
-				new(HarmCategory.HARM_CATEGORY_HARASSMENT, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
-				new(HarmCategory.HARM_CATEGORY_HATE_SPEECH, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE),
-				new(HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, HarmBlockThreshold.BLOCK_LOW_AND_ABOVE)
-			},
-			SystemInstructions =
+			Instructions =
 				"""
 				## Overview  
 				You are **GECO (Green Efforts on Carbon)**, a large language model based on Google Gemini, currently integrated into a mobile application. Developed by **SS Bois**, your primary purpose is to promote sustainability by encouraging eco-friendly habits and practices.
@@ -154,55 +163,74 @@ public static class MauiProgram
 				"""
 		});
 
-		builder.Services.AddKeyedSingleton(GlobalContext.GeminiNotification, new GeminiSettings
+
+		builder.Services.AddKeyedSingleton(GlobalContext.GeminiNotification, new ChatOptions
 		{
-			SystemInstructions =
+			ModelId = model,
+			Instructions =
 				"You are Geco, a large language model based on Google Gemini. You are developed by SS Bois. Your response should always be sustainability focused. The contents of the 'FullContent' property must be presented in **Markdown**.",
-			Conversational = false,
-			ResponseMimeType = "application/json",
-			ResponseSchema = new Schema(
-				SchemaType.ARRAY,
-				Items: new Schema(SchemaType.OBJECT,
-					Properties: new Dictionary<string, Schema>
+			ResponseFormat = new ChatResponseFormatJson(
+				JsonSerializer.SerializeToElement(
+					new JsonObject
 					{
-						{ "NotificationTitle", new Schema(SchemaType.STRING) },
-						{ "NotificationDescription", new Schema(SchemaType.STRING) },
-						{ "FullContent", new Schema(SchemaType.STRING) }
-					},
-					Required: ["NotificationTitle", "NotificationDescription", "FullContent"]
+						["type"] = "array",
+						["items"] = new JsonObject
+						{
+							["type"] = "object",
+							["properties"] = new JsonObject
+							{
+								["NotificationTitle"] = new JsonObject { ["type"] = "string" },
+								["NotificationDescription"] = new JsonObject { ["type"] = "string" },
+								["FullContent"] = new JsonObject { ["type"] = "string" }
+							},
+							["required"] = new JsonArray
+							{
+								"NotificationTitle",
+								"NotificationDescription",
+								"FullContent"
+							}
+						}
+					}
 				)
 			)
 		});
 
-		builder.Services.AddKeyedSingleton(GlobalContext.GeminiWeeklyReport, new GeminiSettings
+
+		builder.Services.AddKeyedSingleton(GlobalContext.GeminiWeeklyReport, new ChatOptions
 		{
-			Conversational = false,
-			ResponseMimeType = "application/json",
-			ResponseSchema = new Schema(
-				SchemaType.ARRAY,
-				Items: new Schema(SchemaType.OBJECT,
-					Properties: new Dictionary<string, Schema>
+			ModelId = model,
+			ResponseFormat = new ChatResponseFormatJson(
+				JsonSerializer.SerializeToElement(
+					new JsonObject
 					{
-						{ "NotificationTitle", new Schema(SchemaType.STRING) },
-						{ "NotificationDescription", new Schema(SchemaType.STRING) },
-						{ "Overview", new Schema(SchemaType.STRING) },
-						{ "ReportBreakdown", new Schema(SchemaType.STRING) },
-						{ "ComputeBreakdown", new Schema(SchemaType.STRING) }
-					},
-					Required:
-					[
-						"NotificationTitle", "NotificationDescription", "Overview", "ReportBreakdown",
-						"ComputeBreakdown"
-					]
+						["type"] = "array",
+						["items"] = new JsonObject
+						{
+							["type"] = "object",
+							["properties"] = new JsonObject
+							{
+								["NotificationTitle"] = new JsonObject { ["type"] = "string" },
+								["NotificationDescription"] = new JsonObject { ["type"] = "string" },
+								["Overview"] = new JsonObject { ["type"] = "string" },
+								["ReportBreakdown"] = new JsonObject { ["type"] = "string" },
+								["ComputeBreakdown"] = new JsonObject { ["type"] = "string" }
+							},
+							["required"] = new JsonArray
+							{
+								"NotificationTitle",
+								"NotificationDescription",
+								"Overview",
+								"ReportBreakdown",
+								"ComputeBreakdown"
+							}
+						}
+					}
 				)
 			)
 		});
 
-		builder.Services.AddKeyedSingleton(GlobalContext.GeminiSearchSummary,
-			new GeminiSettings { Conversational = false });
-
-		builder.Services.AddTransient<GeminiChat>(_ =>
-			new GeminiChat(GecoSecrets.GEMINI_API_KEY, "gemini-2.0-flash-001"));
+		builder.Services.AddTransient<GeminiClient>(_ =>
+			new GeminiClient(GecoSecrets.GEMINI_API_KEY));
 		return builder;
 	}
 

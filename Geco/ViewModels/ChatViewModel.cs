@@ -5,11 +5,12 @@ using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Geco.Core;
 using Geco.Core.Database;
 using Geco.Core.Models.Chat;
 using Geco.Views;
 using Geco.Views.Helpers;
-using GoogleGeminiSDK;
+using Google.Gemini;
 using Microsoft.Extensions.AI;
 using MPowerKit.VirtualizeListView;
 using Syncfusion.Maui.Toolkit.Chips;
@@ -21,12 +22,9 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 {
 	public ChatViewModel()
 	{
-		GeminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
 		SpeechToText = new SpeechToTextImplementation();
 		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
 		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
-		GeminiClient.OnChatReceive += async (_, e) =>
-			await GeminiClientOnChatReceive(e);
 		NavigationQueue = new Queue<Delegate>();
 	}
 
@@ -52,7 +50,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	Queue<Delegate> NavigationQueue { get; }
 
 	// Services
-	GeminiChat GeminiClient { get; }
 	ISpeechToText SpeechToText { get; }
 
 	// Chat configuration
@@ -108,7 +105,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	public void LoadHistory(GecoConversation conversationInfo)
 	{
 		ChatMessages = conversationInfo.Messages;
-		GeminiClient.LoadHistory(conversationInfo.Messages);
 		HistoryId = conversationInfo.Id;
 	}
 
@@ -118,7 +114,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	public void Reset()
 	{
 		ChatMessages = [];
-		GeminiClient.ClearHistory();
 		HistoryId = null;
 
 #if ANDROID
@@ -139,34 +134,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	#endregion
 
 	#region Event Handlers
-
-	/// <summary>
-	///     Handles chat send and receive events from Gemini
-	/// </summary>
-	/// <param name="e">Chat message data</param>
-	async Task GeminiClientOnChatReceive(ChatReceiveEventArgs e)
-	{
-		// append received message to chat UI
-		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
-		if (NavigationQueue.Count > 0)
-		{
-			e.Message.Contents.Clear();
-			e.Message.Contents.Add(new TextContent("The command is successfully executed."));
-		}
-
-		ChatMessages.Add(e.Message);
-
-		// save chat message to database
-		if (HistoryId != null)
-			await chatRepo.AppendChat(HistoryId, e.Message);
-
-		// Scroll to bottom effect after sending a message
-		if (ListViewComponent != null)
-		{
-			var scrollComponentItems = ListViewComponent.LayoutManager.ReadOnlyLaidOutItems.Last();
-			await ListViewComponent.ScrollToAsync(0, scrollComponentItems.LeftTop.Y, true);
-		}
-	}
 
 	internal void ChatTextChanged(string newText)
 	{
@@ -269,8 +236,9 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	async Task ChatSend(Editor inputEditor)
 	{
 		var currentShell = (AppShell)Shell.Current;
-		var geminiConfig = GlobalContext.Services.GetRequiredKeyedService<GeminiSettings>(GlobalContext.GeminiChat);
-		geminiConfig.Functions = new List<AIFunction>
+		var geminiConfig = GlobalContext.Services.GetRequiredKeyedService<ChatOptions>(GlobalContext.GeminiChat);
+		var idGenerator = GlobalContext.Services.GetRequiredService<IdGenerator>();
+		geminiConfig.Tools = new List<AITool>
 		{
 			AIFunctionFactory.Create(NavigateToSettingsPage),
 			AIFunctionFactory.Create(NavigateToWeeklyReportsPage),
@@ -284,7 +252,25 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		// hide keyboard after sending a message
 		await inputEditor.HideSoftInputAsync(CancellationToken.None);
 		string inputContent = inputEditor.Text;
+
 		bool isNewChat = await InitializeNewConversation(currentShell, inputContent);
+
+		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
+		var userChatMessage = new ChatMessage(ChatRole.User, inputContent)
+		{
+			AdditionalProperties = new AdditionalPropertiesDictionary(
+			new Dictionary<string, object?>
+			{
+								{
+									"id", idGenerator.GenerateId()
+								}
+			})
+		};
+
+		ChatMessages.Add(userChatMessage);
+
+		if (HistoryId != null)
+			await chatRepo.AppendChat(HistoryId, userChatMessage);
 
 		// set input to empty string after sending a message
 		inputEditor.Text = string.Empty;
@@ -296,7 +282,32 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			IsWaitingForResponse = true;
 
 			// send user message to Gemini and append its response
-			await GeminiClient.SendMessage(inputContent, settings: geminiConfig);
+			using var chatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
+			var geminiResponse = await chatClient.GetResponseAsync(inputContent, geminiConfig);
+
+			// append received message to chat UI
+			if (NavigationQueue.Count > 0)
+			{
+				geminiResponse.Messages.Clear();
+				geminiResponse.Messages.Add(new ChatMessage(ChatRole.System, "The command is successfully executed."));
+			}
+
+			var geminiMessageReply = geminiResponse.Messages.First();
+			geminiMessageReply.AdditionalProperties ??= new AdditionalPropertiesDictionary();
+			geminiMessageReply.AdditionalProperties["id"] = idGenerator.GenerateId();
+
+			ChatMessages.Add(geminiMessageReply);
+
+			// save chat message to database
+			if (HistoryId != null)
+				await chatRepo.AppendChat(HistoryId, geminiMessageReply);
+
+			// Scroll to bottom effect after sending a message
+			if (ListViewComponent != null)
+			{
+				var scrollComponentItems = ListViewComponent.LayoutManager.ReadOnlyLaidOutItems.Last();
+				await ListViewComponent.ScrollToAsync(0, scrollComponentItems.LeftTop.Y, true);
+			}
 		}
 		catch (Exception ex)
 		{
@@ -341,9 +352,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 
 			// set new history id
 			HistoryId = historyInstance.Id;
-
-			if (gecoInitiated)
-				GeminiClient.AppendToHistory(ChatMessages.First());
 		}
 
 		return isNewChat;

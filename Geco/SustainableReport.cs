@@ -1,12 +1,13 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Geco.Core;
 using Geco.Core.Database;
 using Geco.Core.Models.ActionObserver;
 using Geco.Core.Models.Notification;
-using GoogleGeminiSDK;
+using Google.Gemini;
 using Markdig;
+using Microsoft.Extensions.AI;
 
 namespace Geco;
 
@@ -26,13 +27,13 @@ public class SustainableReport
 		string htmlTemplate = constructedPrompt.GetValueOrDefault().Item2;
 		try
 		{
-			var geminiClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
+			using var geminiClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 			var geminiSettings =
-				GlobalContext.Services.GetKeyedService<GeminiSettings>(GlobalContext.GeminiWeeklyReport);
+				GlobalContext.Services.GetKeyedService<ChatOptions>(GlobalContext.GeminiWeeklyReport);
 			WeeklyReportContent? reportContent = null;
 			await Utils.RetryAsyncTaskOrThrow<TaskCanceledException>(3, async () =>
 			{
-				var weeklyReportResponse = await geminiClient.SendMessage(likelihoodPrompt, settings: geminiSettings);
+				var weeklyReportResponse = await geminiClient.GetResponseAsync(likelihoodPrompt, geminiSettings);
 				var deserializedWeeklyReport =
 					JsonSerializer.Deserialize<List<WeeklyReportContent>>(weeklyReportResponse.Text!)!;
 				reportContent = deserializedWeeklyReport.First();

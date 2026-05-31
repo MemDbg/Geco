@@ -9,7 +9,9 @@ using Geco.Core.Brave;
 using Geco.Core.Database;
 using Geco.Core.Models.ActionObserver;
 using Geco.Views.Helpers;
-using GoogleGeminiSDK;
+using Google.Gemini;
+using Microsoft.Extensions.AI;  
+using SpeechToTextOptions = CommunityToolkit.Maui.Media.SpeechToTextOptions;
 
 namespace Geco.ViewModels;
 
@@ -23,7 +25,6 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 	public SearchResultViewModel()
 	{
 		BraveSearchApi = GlobalContext.Services.GetRequiredService<SearchAPI>();
-		ChatClient = GlobalContext.Services.GetRequiredService<GeminiChat>();
 		SpeechToText = new SpeechToTextImplementation();
 		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
 		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
@@ -46,7 +47,6 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 	[ObservableProperty] public partial Thickness MicrophoneMargin { get; set; } = new(0, 0, 10, 0);
 
 	SearchAPI BraveSearchApi { get; }
-	GeminiChat ChatClient { get; }
 	uint CurrentPageOffset { get; set; } = 1;
 	string? CurrentSearchQuery { get; set; }
 	ISpeechToText SpeechToText { get; }
@@ -184,8 +184,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 				return;
 
 			var triggerRepo = GlobalContext.Services.GetRequiredService<TriggerRepository>();
-			var geminiSearchConfig =
-				GlobalContext.Services.GetRequiredKeyedService<GeminiSettings>(GlobalContext.GeminiSearchSummary);
+			using var ChatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 
 			try
 			{
@@ -221,7 +220,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 							{
 								string jsonContent = JsonSerializer.Serialize(braveSearchResult);
 								var chatSummaryResponse =
-									await ChatClient.SendMessage(
+									await ChatClient.GetResponseAsync(
 										$"""
 										 ## Instructions
 										 - You are Geco, a large language model based on Google Gemini. 
@@ -239,7 +238,10 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 										 {jsonContent}
 										 ```
 										 """,
-										settings: geminiSearchConfig);
+										new ChatOptions
+										{
+											ModelId = "gemini-2.5-flash-lite",
+										});
 								AiOverview = chatSummaryResponse.Text;
 								AiSummaryVisible = true;
 								ShowMoreButtonVisibility = true;
