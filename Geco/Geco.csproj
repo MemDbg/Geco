@@ -68,7 +68,6 @@
     <PackageReference Include="Microsoft.Extensions.AI" Version="10.6.0" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.70" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.8" />
-    <PackageReference Include="MPowerKit.VirtualizeListView" Version="2.8.0" />
     <PackageReference Include="Syncfusion.Maui.Toolkit" Version="1.0.10" />
   </ItemGroup>
 

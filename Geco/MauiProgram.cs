@@ -8,7 +8,6 @@ using Geco.Views;
 using Geco.Views.Helpers;
 using Google.Gemini;
 using Markdig;
-using MPowerKit.VirtualizeListView;
 using Syncfusion.Maui.Toolkit.Hosting;
 using Microsoft.Extensions.AI;
 using System.Text.Json;
@@ -39,7 +38,6 @@ public static class MauiProgram
 			.UseMauiApp<App>()
 			.UseMauiCommunityToolkit()
 			.ConfigureSyncfusionToolkit()
-			.UseMPowerKitListView()
 			.UseContentSizedWebview()
 			.ConfigureFonts(fonts =>
 			{

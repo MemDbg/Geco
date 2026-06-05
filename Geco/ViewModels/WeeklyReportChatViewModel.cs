@@ -10,7 +10,6 @@ using Geco.Views;
 using Geco.Views.Helpers;
 using Google.Gemini;
 using Microsoft.Extensions.AI;
-using MPowerKit.VirtualizeListView;
 using SpeechToTextOptions = CommunityToolkit.Maui.Media.SpeechToTextOptions;
 
 namespace Geco.ViewModels;
