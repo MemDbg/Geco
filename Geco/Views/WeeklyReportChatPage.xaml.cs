@@ -13,9 +13,6 @@ public partial class WeeklyReportChatPage : ContentPage
 		InitializeComponent();
 
 		CurrentViewModel.ListViewComponent = vList;
-		var layoutMgr = (LinearItemsLayoutManager2)vList.LayoutManager;
-		layoutMgr.OnFinishedLoadingItems += async (s, e) =>
-			await OnFinishedLoadingItems(s, e);
 		Unloaded += OnUnloaded;
 	}
 
@@ -25,12 +22,6 @@ public partial class WeeklyReportChatPage : ContentPage
 	{
 		if (BindingContext is IAsyncDisposable ad)
 			await ad.DisposeAsync();
-	}
-
-	async Task OnFinishedLoadingItems(object? sender, EventArgs e)
-	{
-		var scrollComponentItems = vList.LayoutManager.ReadOnlyLaidOutItems.Last();
-		await vList.ScrollToAsync(0, scrollComponentItems.LeftTop.Y, true);
 	}
 
 	void WebView_OnNavigating(object? sender, WebNavigatingEventArgs e)

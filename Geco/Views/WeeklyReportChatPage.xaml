@@ -8,14 +8,13 @@
              xmlns:helpers="clr-namespace:Geco.Views.Helpers"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:vm="clr-namespace:Geco.ViewModels"
-             xmlns:mpowerkit="clr-namespace:MPowerKit.VirtualizeListView;assembly=MPowerKit.VirtualizeListView"
              Title="Chat"
              Shell.FlyoutBehavior="Disabled">
     <ContentPage.Resources>
         <helpers:HtmlConverter x:Key="HtmlConverter" />
         <DataTemplate x:Key="UserDataTemplate"
                       x:DataType="mai:ChatMessage">
-            <mpowerkit:VirtualizeListViewCell Padding="0,10"
+            <Grid Padding="0,10"
                                               BackgroundColor="{AppThemeBinding Light={StaticResource White}, 
                                                             Dark={StaticResource OffBlack}}">
                 <Border Margin="2"
@@ -26,11 +25,11 @@
                     <Label Padding="15"
                            Text="{Binding Text}" />
                 </Border>
-            </mpowerkit:VirtualizeListViewCell>
+            </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ModelDataTemplate"
                       x:DataType="mai:ChatMessage">
-            <mpowerkit:VirtualizeListViewCell Padding="0,10"
+            <Grid Padding="0,10"
                                               BackgroundColor="{AppThemeBinding Light={StaticResource White}, 
                                               Dark={StaticResource OffBlack}}">
                 <Grid ColumnDefinitions="auto, *"
@@ -66,7 +65,7 @@
                         </Label.GestureRecognizers>
                     </Label>
                 </Grid>
-            </mpowerkit:VirtualizeListViewCell>
+            </Grid>
         </DataTemplate>
         <helpers:ChatTemplateSelector x:Key="ChatTemplateSelector"
                                       ModelChatTemplate="{StaticResource ModelDataTemplate}"
@@ -76,14 +75,10 @@
                  Spacing="10">
 
         <!--  Chat View  -->
-        <mpowerkit:VirtualizeListView x:Name="vList"
+        <CollectionView x:Name="vList"
                                       ItemsSource="{Binding ChatMessages}"
                                       VerticalOptions="EndAndExpand"
-                                      ItemTemplate="{StaticResource ChatTemplateSelector}">
-            <mpowerkit:VirtualizeListView.LayoutManager>
-                <helpers:LinearItemsLayoutManager2 />
-            </mpowerkit:VirtualizeListView.LayoutManager>
-        </mpowerkit:VirtualizeListView>
+                                      ItemTemplate="{StaticResource ChatTemplateSelector}" />
 
         <Border Padding="5"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Quinary},

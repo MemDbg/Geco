@@ -184,7 +184,6 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 				return;
 
 			var triggerRepo = GlobalContext.Services.GetRequiredService<TriggerRepository>();
-			using var ChatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 
 			try
 			{
@@ -218,6 +217,7 @@ public partial class SearchResultViewModel : ObservableObject, IQueryAttributabl
 						{
 							try
 							{
+								using var ChatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 								string jsonContent = JsonSerializer.Serialize(braveSearchResult);
 								var chatSummaryResponse =
 									await ChatClient.GetResponseAsync(

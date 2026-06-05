@@ -12,7 +12,6 @@ using Geco.Views;
 using Geco.Views.Helpers;
 using Google.Gemini;
 using Microsoft.Extensions.AI;
-using MPowerKit.VirtualizeListView;
 using Syncfusion.Maui.Toolkit.Chips;
 using SpeechToTextOptions = CommunityToolkit.Maui.Media.SpeechToTextOptions;
 
@@ -25,7 +24,6 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		SpeechToText = new SpeechToTextImplementation();
 		SpeechToText.RecognitionResultCompleted += SpeechToTextOnRecognitionResultCompleted;
 		SpeechToText.RecognitionResultUpdated += SpeechToTextOnRecognitionResultUpdated;
-		NavigationQueue = new Queue<Delegate>();
 	}
 
 	#region Fields
@@ -45,15 +43,14 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	[ObservableProperty] public partial string EditorTextContent { get; set; } = string.Empty;
 	[ObservableProperty] public partial bool IsChatEnabled { get; set; }
 	[ObservableProperty] public partial bool IsAutoCompleteVisible { get; set; } = true;
-	internal VirtualizeListView? ListViewComponent { get; set; }
+	internal CollectionView? ListViewComponent { get; set; }
 	bool IsWaitingForResponse { get; set; }
-	Queue<Delegate> NavigationQueue { get; }
 
 	// Services
 	ISpeechToText SpeechToText { get; }
 
 	// Chat configuration
-	string? HistoryId { get; set; }
+	protected string? HistoryId { get; set; }
 	string? ActionTitle { get; set; }
 
 	#endregion
@@ -61,16 +58,16 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	#region FunctionCalls
 
 	[Description("Opens or navigates to the settings.")]
-	void NavigateToSettingsPage() =>
-		NavigationQueue.Enqueue(async () => { await Shell.Current.GoToAsync(nameof(SettingsPage)); });
+	async Task NavigateToSettingsPage() =>
+		await Shell.Current.GoToAsync(nameof(SettingsPage));
 
 	[Description("Opens or navigates to the weekly reports page.")]
-	void NavigateToWeeklyReportsPage() =>
-		NavigationQueue.Enqueue(async () => { await Shell.Current.GoToAsync("//" + nameof(ReportsPage)); });
+	async Task NavigateToWeeklyReportsPage() =>
+		await Shell.Current.GoToAsync("//" + nameof(ReportsPage));
 
 	[Description("Opens or navigates to the sustainable search page.")]
-	void NavigateToSearchPage() =>
-		NavigationQueue.Enqueue(async () => { await Shell.Current.GoToAsync("//" + nameof(SearchPage)); });
+	async Task NavigateToSearchPage() =>
+		await Shell.Current.GoToAsync("//" + nameof(SearchPage));
 
 	#endregion
 
@@ -122,10 +119,13 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		if (intent?.Action != "GecoNotif")
 			return;
 
+		var idGenerator = GlobalContext.Services.GetRequiredService<IdGenerator>();
 		string? msgContent = intent.GetStringExtra("message");
 		ActionTitle = intent.GetStringExtra("title");
-		var chatMsg = new ChatMessage(new ChatRole("model"), msgContent);
-		chatMsg.AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = (ulong)0 };
+		var chatMsg = new ChatMessage(new ChatRole("model"), msgContent)
+		{
+			AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = idGenerator.GenerateId() }
+		};
 		ChatMessages.Add(chatMsg);
 		intent.SetAction(null);
 #endif
@@ -238,12 +238,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		var currentShell = (AppShell)Shell.Current;
 		var geminiConfig = GlobalContext.Services.GetRequiredKeyedService<ChatOptions>(GlobalContext.GeminiChat);
 		var idGenerator = GlobalContext.Services.GetRequiredService<IdGenerator>();
-		geminiConfig.Tools = new List<AITool>
-		{
-			AIFunctionFactory.Create(NavigateToSettingsPage),
-			AIFunctionFactory.Create(NavigateToWeeklyReportsPage),
-			AIFunctionFactory.Create(NavigateToSearchPage)
-		};
+		AIFunction? currentFuncCall = null;
 
 		// do not send an empty message
 		if (string.IsNullOrWhiteSpace(inputEditor.Text))
@@ -258,13 +253,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
 		var userChatMessage = new ChatMessage(ChatRole.User, inputContent)
 		{
-			AdditionalProperties = new AdditionalPropertiesDictionary(
-			new Dictionary<string, object?>
-			{
-								{
-									"id", idGenerator.GenerateId()
-								}
-			})
+			AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = idGenerator.GenerateId() }
 		};
 
 		ChatMessages.Add(userChatMessage);
@@ -274,6 +263,16 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 
 		// set input to empty string after sending a message
 		inputEditor.Text = string.Empty;
+
+		geminiConfig.Tools = new List<AITool>
+		{
+			AIFunctionFactory.Create(NavigateToSettingsPage),
+			AIFunctionFactory.Create(NavigateToWeeklyReportsPage),
+			AIFunctionFactory.Create(NavigateToSearchPage)
+		};
+
+		var toolsDict = geminiConfig.Tools.Cast<AIFunction>()
+			.ToDictionary(k => k.Name, v => v);
 
 		try
 		{
@@ -285,14 +284,14 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			using var chatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
 			var geminiResponse = await chatClient.GetResponseAsync(inputContent, geminiConfig);
 
-			// append received message to chat UI
-			if (NavigationQueue.Count > 0)
+			var geminiMessageReply = geminiResponse.Messages.First();
+			if (geminiMessageReply.Contents.FirstOrDefault() is FunctionCallContent funcCall &&
+			    toolsDict.TryGetValue(funcCall.CallId, out var value))
 			{
-				geminiResponse.Messages.Clear();
-				geminiResponse.Messages.Add(new ChatMessage(ChatRole.System, "The command is successfully executed."));
+				geminiMessageReply = new ChatMessage(ChatRole.System, "The command is successfully executed.");
+				currentFuncCall = value;
 			}
 
-			var geminiMessageReply = geminiResponse.Messages.First();
 			geminiMessageReply.AdditionalProperties ??= new AdditionalPropertiesDictionary();
 			geminiMessageReply.AdditionalProperties["id"] = idGenerator.GenerateId();
 
@@ -303,10 +302,9 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 				await chatRepo.AppendChat(HistoryId, geminiMessageReply);
 
 			// Scroll to bottom effect after sending a message
-			if (ListViewComponent != null)
+			if (ListViewComponent != null && ChatMessages.Count > 0)
 			{
-				var scrollComponentItems = ListViewComponent.LayoutManager.ReadOnlyLaidOutItems.Last();
-				await ListViewComponent.ScrollToAsync(0, scrollComponentItems.LeftTop.Y, true);
+				ListViewComponent.ScrollTo(ChatMessages.Count - 1, position: ScrollToPosition.End, animate: true);
 			}
 		}
 		catch (Exception ex)
@@ -322,8 +320,8 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		if (isNewChat)
 			await currentShell.GoToAsync("//" + HistoryId);
 
-		while (NavigationQueue.Count > 0)
-			NavigationQueue.Dequeue().DynamicInvoke(null);
+		if (currentFuncCall is not null)
+			await currentFuncCall.InvokeAsync();
 	}
 
 	#endregion

@@ -1,9 +1,8 @@
 using CommunityToolkit.Maui.Alerts;
 using Geco.Core.Database;
 using Geco.ViewModels;
-using Geco.Views.Helpers;
+using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
 using Syncfusion.Maui.Toolkit.Chips;
-
 namespace Geco.Views;
 
 public partial class ChatPage : ContentPage
@@ -16,9 +15,6 @@ public partial class ChatPage : ContentPage
 
 		// Create new instance of chat page every time page is loaded
 		CurrentViewModel.ListViewComponent = vList;
-		var layoutMgr = (LinearItemsLayoutManager2)vList.LayoutManager;
-		layoutMgr.OnFinishedLoadingItems += async (s, e) =>
-			await OnFinishedLoadingItems(s, e);
 		Appearing += async (_, _) =>
 			await InitializeChat();
 		Unloaded += OnUnloaded;
@@ -32,10 +28,10 @@ public partial class ChatPage : ContentPage
 			await ad.DisposeAsync();
 	}
 
-	async Task OnFinishedLoadingItems(object? sender, EventArgs e)
+	void ScrollToEnd()
 	{
-		var scrollComponentItems = vList.LayoutManager.ReadOnlyLaidOutItems.Last();
-		await vList.ScrollToAsync(0, scrollComponentItems.LeftTop.Y, true);
+		if (CurrentViewModel.ChatMessages.Count > 0)
+			vList.ScrollTo(CurrentViewModel.ChatMessages.Count - 1, position: ScrollToPosition.End, animate: true);
 	}
 
 	internal async Task InitializeChat()
@@ -59,9 +55,11 @@ public partial class ChatPage : ContentPage
 			var currentHistory = appShellCtx.ChatHistoryList.First(x => x.Id == Parent.ClassId);
 
 			// load conversation data
-			vList.LayoutManager.InvalidateLayout();
 			await chatRepo.LoadChats(currentHistory);
 			ctx.LoadHistory(currentHistory);
+
+			// Scroll to bottom after loading history
+			Dispatcher.Dispatch(ScrollToEnd);
 		}
 	}
 
@@ -94,7 +92,7 @@ public partial class ChatPage : ContentPage
 	{
 		try
 		{
-			if (e.Parameter is not WebView wv)
+			if (e.Parameter is not Microsoft.Maui.Controls.WebView wv)
 				return;
 
 			string copiedTxt = await wv.EvaluateJavaScriptAsync("document.body.innerText");
