@@ -15,6 +15,7 @@
         <DataTemplate x:Key="UserDataTemplate"
                       x:DataType="mai:ChatMessage">
             <Grid Padding="0,10"
+                  ScaleY="-1"
                                               BackgroundColor="{AppThemeBinding Light={StaticResource White}, 
                                                             Dark={StaticResource OffBlack}}">
                 <Border Margin="2"
@@ -30,6 +31,7 @@
         <DataTemplate x:Key="ModelDataTemplate"
                       x:DataType="mai:ChatMessage">
             <Grid Padding="0,10"
+                  ScaleY="-1"
                                               BackgroundColor="{AppThemeBinding Light={StaticResource White}, 
                                               Dark={StaticResource OffBlack}}">
                 <Grid ColumnDefinitions="auto, *"
@@ -71,36 +73,39 @@
                                       ModelChatTemplate="{StaticResource ModelDataTemplate}"
                                       UserChatTemplate="{StaticResource UserDataTemplate}" />
     </ContentPage.Resources>
-    <StackLayout Padding="10"
-                 Spacing="10">
+    <Grid Padding="10"
+          RowSpacing="10"
+          RowDefinitions="*, auto">
 
         <!--  Chat View  -->
         <CollectionView x:Name="vList"
-                                      ItemsSource="{Binding ChatMessages}"
-                                      VerticalOptions="EndAndExpand"
-                                      ItemTemplate="{StaticResource ChatTemplateSelector}" />
+                        ItemsSource="{Binding ChatMessages}"
+                        Grid.Row="0"
+                        ScaleY="-1"
+                        ItemTemplate="{StaticResource ChatTemplateSelector}" />
 
-        <Border Padding="5"
+        <Border Grid.Row="1"
+                Padding="5"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Quinary},
                                                   Dark={StaticResource QuinaryDark}}"
-                HorizontalOptions="FillAndExpand"
+                HorizontalOptions="Fill"
                 Stroke="Transparent"
                 StrokeShape="RoundRectangle 30,30,30,30">
-            <StackLayout
-                Orientation="Horizontal"
-                Spacing="5">
+            <Grid ColumnDefinitions="*, auto, auto"
+                  ColumnSpacing="5">
                 <!--  Chat Entry/Input  -->
                 <Editor x:Name="ChatEntry"
+                        Grid.Column="0"
                         Margin="20,0,7,0"
                         FontSize="18"
                         AutoSize="TextChanges"
                         MaximumHeightRequest="100"
-                        HorizontalOptions="FillAndExpand"
                         Text="{Binding EditorTextContent}"
                         TextChanged="ChatEntry_OnTextChanged"
                         Placeholder="{Binding EditorPlaceHolder}" />
 
-                <Label VerticalOptions="Center"
+                <Label Grid.Column="1"
+                       VerticalOptions="Center"
                        HorizontalTextAlignment="Center"
                        FontSize="20"
                        Margin="{Binding MicrophoneMargin}"
@@ -113,7 +118,8 @@
                 </Label>
 
                 <!--  Chat Send Button  -->
-                <Button CornerRadius="30"
+                <Button Grid.Column="2"
+                        CornerRadius="30"
                         HorizontalOptions="Center"
                         FontFamily="FontAwesome"
                         Text="{x:Static helpers:IconFont.PaperPlaneTop}"
@@ -133,7 +139,7 @@
                         </toolkit:AnimationBehavior>
                     </Button.Behaviors>
                 </Button>
-            </StackLayout>
+            </Grid>
         </Border>
-    </StackLayout>
+    </Grid>
 </ContentPage>

@@ -31,23 +31,23 @@
         <Border Grid.Row="1"
                 Padding="5"
                 BackgroundColor="{AppThemeBinding Light=#e3e3e3,
-                                                  Dark=#191919}"
-                HorizontalOptions="FillAndExpand"
+                                                   Dark=#191919}"
+                HorizontalOptions="Fill"
                 Stroke="Transparent"
                 StrokeShape="RoundRectangle 30,30,30,30">
-            <StackLayout
-                Orientation="Horizontal"
-                Spacing="5">
+            <Grid ColumnDefinitions="*, auto, auto"
+                  ColumnSpacing="5">
                 <!--  Search Entry/Input  -->
                 <Entry x:Name="SearchEntry"
+                       Grid.Column="0"
                        Margin="20,0,7,0"
                        FontSize="18"
-                       HorizontalOptions="FillAndExpand"
                        Placeholder="{Binding SearchPlaceholder}"
                        TextChanged="SearchEntry_OnTextChanged"
                        Text="{Binding SearchQuery}" />
 
-                <Label VerticalOptions="Center"
+                <Label Grid.Column="1"
+                       VerticalOptions="Center"
                        HorizontalTextAlignment="Center"
                        FontSize="20"
                        Margin="{Binding MicrophoneMargin}"
@@ -61,7 +61,8 @@
                 </Label>
 
                 <!--  Search Send Button  -->
-                <Button CornerRadius="30"
+                <Button Grid.Column="2"
+                        CornerRadius="30"
                         HorizontalOptions="Center"
                         FontFamily="FontAwesome"
                         IsEnabled="{Binding IsSearchButtonEnabled}"
@@ -81,7 +82,7 @@
                         </toolkit:AnimationBehavior>
                     </Button.Behaviors>
                 </Button>
-            </StackLayout>
+            </Grid>
         </Border>
 
         <!-- Brave Search Attribution Badge -->

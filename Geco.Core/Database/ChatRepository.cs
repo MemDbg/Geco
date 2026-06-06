@@ -118,7 +118,7 @@ public class ChatRepository : DbRepositoryBase
 			{
 				AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = msgId }
 			};
-			history.Messages.Add(chatEntry);
+			history.Messages.Insert(0, chatEntry);
 		}
 	}
 

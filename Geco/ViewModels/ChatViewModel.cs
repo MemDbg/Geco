@@ -126,7 +126,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 		{
 			AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = idGenerator.GenerateId() }
 		};
-		ChatMessages.Add(chatMsg);
+		ChatMessages.Insert(0, chatMsg);
 		intent.SetAction(null);
 #endif
 	}
@@ -256,7 +256,12 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = idGenerator.GenerateId() }
 		};
 
-		ChatMessages.Add(userChatMessage);
+		ChatMessages.Insert(0, userChatMessage);
+		// Scroll to bottom effect after sending a message
+		if (ListViewComponent != null && ChatMessages.Count > 0)
+		{
+			ListViewComponent.ScrollTo(0, position: ScrollToPosition.Start, animate: true);
+		}
 
 		if (HistoryId != null)
 			await chatRepo.AppendChat(HistoryId, userChatMessage);
@@ -295,7 +300,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			geminiMessageReply.AdditionalProperties ??= new AdditionalPropertiesDictionary();
 			geminiMessageReply.AdditionalProperties["id"] = idGenerator.GenerateId();
 
-			ChatMessages.Add(geminiMessageReply);
+			ChatMessages.Insert(0, geminiMessageReply);
 
 			// save chat message to database
 			if (HistoryId != null)
@@ -304,7 +309,7 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			// Scroll to bottom effect after sending a message
 			if (ListViewComponent != null && ChatMessages.Count > 0)
 			{
-				ListViewComponent.ScrollTo(ChatMessages.Count - 1, position: ScrollToPosition.End, animate: true);
+				ListViewComponent.ScrollTo(0, position: ScrollToPosition.Start, animate: true);
 			}
 		}
 		catch (Exception ex)

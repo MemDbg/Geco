@@ -16,7 +16,10 @@ public partial class ChatPage : ContentPage
 		// Create new instance of chat page every time page is loaded
 		CurrentViewModel.ListViewComponent = vList;
 		Appearing += async (_, _) =>
+		{
 			await InitializeChat();
+		};
+
 		Unloaded += OnUnloaded;
 	}
 
@@ -26,12 +29,6 @@ public partial class ChatPage : ContentPage
 	{
 		if (BindingContext is IAsyncDisposable ad)
 			await ad.DisposeAsync();
-	}
-
-	void ScrollToEnd()
-	{
-		if (CurrentViewModel.ChatMessages.Count > 0)
-			vList.ScrollTo(CurrentViewModel.ChatMessages.Count - 1, position: ScrollToPosition.End, animate: true);
 	}
 
 	internal async Task InitializeChat()
@@ -57,9 +54,6 @@ public partial class ChatPage : ContentPage
 			// load conversation data
 			await chatRepo.LoadChats(currentHistory);
 			ctx.LoadHistory(currentHistory);
-
-			// Scroll to bottom after loading history
-			Dispatcher.Dispatch(ScrollToEnd);
 		}
 	}
 

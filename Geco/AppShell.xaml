@@ -14,17 +14,16 @@
         <vm:AppShellViewModel />
     </Shell.BindingContext>
 
-    <!-- Geco Title -->
     <Shell.TitleView>
-        <StackLayout Orientation="Horizontal">
-            <Label HorizontalOptions="StartAndExpand"
+        <Grid ColumnDefinitions="*, auto">
+            <Label Grid.Column="0"
                    VerticalOptions="Center"
                    FontFamily="Poppins"
                    FontSize="Title"
                    Margin="0,3,0,0"
                    TextColor="{AppThemeBinding Light={StaticResource ContainerTextLight}, Dark={StaticResource ContainerTextDark}}"
                    Text="{Binding PageTitle}" />
-            <Label HorizontalOptions="Start"
+            <Label Grid.Column="1"
                    VerticalOptions="Center"
                    FontFamily="FontAwesome"
                    FontSize="Title"
@@ -36,7 +35,7 @@
                     <TapGestureRecognizer Command="{Binding DeleteChatCommand}" />
                 </Label.GestureRecognizers>
             </Label>
-        </StackLayout>
+        </Grid>
     </Shell.TitleView>
 
     <!-- Default flyout Items (Chat, Search, Reports)-->
@@ -86,13 +85,13 @@
 
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
-            <StackLayout Orientation="Horizontal">
-                <Border HorizontalOptions="FillAndExpand">
+            <Grid ColumnDefinitions="*, auto">
+                <Border Grid.Column="0" HorizontalOptions="Fill">
                     <Label HorizontalTextAlignment="Center"
                            VerticalTextAlignment="Center"
                            Text="© SS Bois 2024" />
                 </Border>
-                <Border HorizontalOptions="End">
+                <Border Grid.Column="1" HorizontalOptions="End">
                     <Button x:DataType="vm:AppShellViewModel"
                             BackgroundColor="Transparent"
                             TextColor="{AppThemeBinding Light=#403f3f,  Dark=#c0c0c0}"
@@ -104,7 +103,7 @@
                         </Button.GestureRecognizers>
                     </Button>
                 </Border>
-            </StackLayout>
+            </Grid>
         </DataTemplate>
     </Shell.FlyoutFooterTemplate>
 </Shell>

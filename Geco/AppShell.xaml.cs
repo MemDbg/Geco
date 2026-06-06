@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using Geco.Core.Database;
 using Geco.Core.Models.Chat;
 using Geco.ViewModels;
@@ -60,8 +61,23 @@ public partial class AppShell : Shell
 		Application.Current!.UserAppTheme = GecoSettings.DarkMode ? AppTheme.Dark : AppTheme.Light;
 	}
 
+	bool startUp = true;
+
+	protected async override void OnPropertyChanged([CallerMemberName] string propertyName = null)
+	{
+		if (!startUp && propertyName.Equals("CurrentItem") && Microsoft.Maui.Devices.DeviceInfo.Platform == DevicePlatform.Android)
+		{
+			Shell.Current.FlyoutIsPresented = true;
+			await Task.Delay(500);
+			Shell.Current.FlyoutIsPresented = false;
+		}
+
+		base.OnPropertyChanged(propertyName);
+	}
+
 	void AppShell_Navigated(object? sender, ShellNavigatedEventArgs e)
 	{
+		startUp = false;
 		if (CurrentPage.Parent is ShellContent currShellContent)
 		{
 			Context.IsChatPage = CurrentPage is ChatPage;
