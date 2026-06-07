@@ -72,7 +72,8 @@
                 </DataTrigger>
             </Label.Triggers>
         </Label>
-        <CollectionView Grid.Row="2" ItemsSource="{Binding WeeklyReportHistory}">
+        <CollectionView Grid.Row="2" ItemsSource="{Binding WeeklyReportHistory}" RemainingItemsThreshold="5"
+                        RemainingItemsThresholdReachedCommand="{Binding LoadHistoryCommand}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="5" />
             </CollectionView.ItemsLayout>

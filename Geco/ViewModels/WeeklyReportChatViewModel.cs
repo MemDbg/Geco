@@ -1,20 +1,8 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Globalization;
-using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Maui.Media;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Geco.Core.Database;
-using Geco.Views;
-using Geco.Views.Helpers;
-using Google.Gemini;
-using Microsoft.Extensions.AI;
-using SpeechToTextOptions = CommunityToolkit.Maui.Media.SpeechToTextOptions;
 
 namespace Geco.ViewModels;
 
-public partial class WeeklyReportChatViewModel : ChatViewModel, IQueryAttributable
+public class WeeklyReportChatViewModel : ChatViewModel, IQueryAttributable
 {
 	public async void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
@@ -35,6 +23,7 @@ public partial class WeeklyReportChatViewModel : ChatViewModel, IQueryAttributab
 
 			var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
 			var currentGecoConversation = await chatRepo.GetHistoryById(historyId);
+			currentGecoConversation.Messages.Clear();
 			await chatRepo.LoadChats(currentGecoConversation);
 
 			HistoryId = currentGecoConversation.Id;

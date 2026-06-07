@@ -143,6 +143,8 @@
                         ItemsSource="{Binding ChatMessages}"
                         Grid.Row="0"
                         ScaleY="-1"
+                        RemainingItemsThreshold="3"
+                        RemainingItemsThresholdReachedCommand="{Binding LazyChatLoadCommand}"
                         ItemTemplate="{StaticResource ChatTemplateSelector}" />
 
         <Border Grid.Row="1"

@@ -75,15 +75,24 @@ public class ChatRepository : DbRepositoryBase
 		return historyEntry;
 	}
 
-	public async Task LoadHistory(ICollection<GecoConversation> historyData, HistoryType historyType, bool ascending)
+	public async Task LoadHistory(ICollection<GecoConversation> historyData, HistoryType historyType, bool ascending,
+		int? limit = null)
 	{
 		await Initialize();
 
+		bool isHistoryPopulated = historyData.Count > 0;
 		string orderKeyword = ascending ? "ASC" : "DESC";
+		int index = historyData.Count - 1;
+
+		if (isHistoryPopulated)
+			index++;
+
 		using var db = await SqliteDb.GetTransient(DatabaseDir);
+		string initialQuery = $"SELECT * FROM TblChatHistory WHERE Type = ? ORDER BY DateCreated {orderKeyword}";
+		if (limit is not null)
+			initialQuery += " LIMIT ? OFFSET ?";
 		await using var historyReader =
-			await db.ExecuteReader($"SELECT * FROM TblChatHistory WHERE Type = ? ORDER BY DateCreated {orderKeyword}",
-				(long)historyType);
+			await db.ExecuteReader(initialQuery, (long)historyType, limit, index);
 		while (historyReader.Read())
 		{
 			object? descriptionValue =
@@ -97,18 +106,23 @@ public class ChatRepository : DbRepositoryBase
 		}
 	}
 
-	public async Task LoadChats(GecoConversation history)
+	public async Task LoadChats(GecoConversation history, int index = 0, int limit = 10) =>
+		await LoadChats(history.Id, history.Messages, index, limit);
+
+	public async Task LoadChats(string historyId, ICollection<ChatMessage> chatMessages, int index = 0, int limit = 10)
 	{
 		await Initialize();
 
-		// ensure history has no messages
-		history.Messages.Clear();
+		bool hasMessages = chatMessages.Count > 0;
+		if (hasMessages)
+			index++;
 
 		// fetch messages from database
 		using var db = await SqliteDb.GetTransient(DatabaseDir);
 		await using var chatReader =
-			await db.ExecuteReader("SELECT * FROM TblChatMessage WHERE HistoryId = ? ORDER BY MessageId ASC",
-				history.Id);
+			await db.ExecuteReader(
+				"SELECT * FROM TblChatMessage WHERE HistoryId = ? ORDER BY MessageId DESC LIMIT ? OFFSET ?",
+				historyId, limit, index);
 		while (chatReader.Read())
 		{
 			ulong msgId = (ulong)(long)chatReader["MessageId"];
@@ -118,7 +132,7 @@ public class ChatRepository : DbRepositoryBase
 			{
 				AdditionalProperties = new AdditionalPropertiesDictionary { ["id"] = msgId }
 			};
-			history.Messages.Insert(0, chatEntry);
+			chatMessages.Add(chatEntry);
 		}
 	}
 

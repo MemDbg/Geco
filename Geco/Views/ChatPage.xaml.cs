@@ -1,8 +1,8 @@
 using CommunityToolkit.Maui.Alerts;
 using Geco.Core.Database;
 using Geco.ViewModels;
-using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
 using Syncfusion.Maui.Toolkit.Chips;
+
 namespace Geco.Views;
 
 public partial class ChatPage : ContentPage
@@ -52,6 +52,7 @@ public partial class ChatPage : ContentPage
 			var currentHistory = appShellCtx.ChatHistoryList.First(x => x.Id == Parent.ClassId);
 
 			// load conversation data
+			currentHistory.Messages.Clear();
 			await chatRepo.LoadChats(currentHistory);
 			ctx.LoadHistory(currentHistory);
 		}
@@ -86,7 +87,7 @@ public partial class ChatPage : ContentPage
 	{
 		try
 		{
-			if (e.Parameter is not Microsoft.Maui.Controls.WebView wv)
+			if (e.Parameter is not WebView wv)
 				return;
 
 			string copiedTxt = await wv.EvaluateJavaScriptAsync("document.body.innerText");

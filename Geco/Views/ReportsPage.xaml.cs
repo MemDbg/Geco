@@ -15,7 +15,11 @@ public partial class ReportsPage : ContentPage
 
 	ReportsViewModel ViewModel { get; }
 
-	async Task OnAppearingPage() => await ViewModel.LoadHistory();
+	async Task OnAppearingPage()
+	{
+		ViewModel.WeeklyReportHistory.Clear();
+		await ViewModel.LoadHistory();
+	}
 
 	async void TapGestureRecognizer_OnTapped(object? sender, TappedEventArgs e)
 	{

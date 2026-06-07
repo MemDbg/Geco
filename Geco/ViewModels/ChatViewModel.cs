@@ -233,6 +233,16 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 	}
 
 	[RelayCommand]
+	async Task LazyChatLoad()
+	{
+		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
+		if (HistoryId is null)
+			return;
+
+		await chatRepo.LoadChats(HistoryId, ChatMessages, ChatMessages.Count - 1);
+	}
+
+	[RelayCommand]
 	async Task ChatSend(Editor inputEditor)
 	{
 		var currentShell = (AppShell)Shell.Current;

@@ -29,10 +29,10 @@ public partial class ReportsViewModel : ObservableObject
 		GecoSettings.WeeklyReportTipVisible = false;
 	}
 
+	[RelayCommand]
 	public async Task LoadHistory()
 	{
-		WeeklyReportHistory.Clear();
 		var chatRepo = GlobalContext.Services.GetRequiredService<ChatRepository>();
-		await chatRepo.LoadHistory(WeeklyReportHistory, HistoryType.WeeklyReportConversation, false);
+		await chatRepo.LoadHistory(WeeklyReportHistory, HistoryType.WeeklyReportConversation, false, 5);
 	}
 }
