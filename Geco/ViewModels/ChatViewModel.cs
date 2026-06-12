@@ -296,8 +296,9 @@ public partial class ChatViewModel : ObservableObject, IAsyncDisposable
 			IsWaitingForResponse = true;
 
 			// send user message to Gemini and append its response
-			using var chatClient = GlobalContext.Services.GetRequiredService<GeminiClient>();
-			var geminiResponse = await chatClient.GetResponseAsync(inputContent, geminiConfig);
+			using var chatClient = (IChatClient)GlobalContext.Services.GetRequiredService<GeminiClient>();
+			var reversedMessageList = ChatMessages.Reverse();
+			var geminiResponse = await chatClient.GetResponseAsync(reversedMessageList, geminiConfig);
 
 			var geminiMessageReply = geminiResponse.Messages.First();
 			if (geminiMessageReply.Contents.FirstOrDefault() is FunctionCallContent funcCall &&
